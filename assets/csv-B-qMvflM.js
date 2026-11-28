@@ -1,0 +1,2 @@
+import{t as e}from"./download-DsmJTIq-.js";var t=/^\s*[=+\-@\t\r|＝＋－＠]/;function n(e){return e==null?`""`:typeof e==`number`?Number.isFinite(e)?`"${e}"`:`""`:`"${(t.test(e)?`'${e}`:e).replace(/"/g,`""`)}"`}function r(e,t){let r=[e.map(e=>n(e.header)).join(`,`)];for(let i of t)r.push(e.map(e=>n(e.value(i))).join(`,`));return r.join(`\r
+`)}function i(t,n){e(t,`\uFEFF${n}`,`text/csv;charset=utf-8`)}export{r as n,i as t};

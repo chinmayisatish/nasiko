@@ -1,0 +1,1 @@
+import{n as e}from"./core-A6y-3UiA.js";var t=new Map;function n(n,r){let i=t.get(n+r);if(i)return i;let a=e(n,r),o=document.createElement(`canvas`);o.width=a.w,o.height=a.h,o.getContext(`2d`)?.putImageData(new ImageData(a.data,a.w,a.h),0,0);let s={href:o.toDataURL(),w:a.w,h:a.h};return t.set(n+r,s),s}export{n as agentSprite};

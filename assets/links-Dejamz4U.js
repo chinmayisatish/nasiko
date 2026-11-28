@@ -1,0 +1,1 @@
+var e=`https://docs.nasiko.com`,t=`https://docs.nasiko.com/reference/cli/overview`,n=e=>`https://docs.nasiko.com/reference/cli/${e}`,r=`https://calendly.com/d/d4nr-czp-qw9/nasiko-intro`,i=`mailto:support@nasiko.com`;export{n as a,i,e as n,r,t};

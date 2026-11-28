@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{t}from"./react-BZk3575t.js";var n=(0,e(t(),1).createContext)({target:null,setTarget:()=>{},panels:0,setPanels:()=>{}});export{n as t};

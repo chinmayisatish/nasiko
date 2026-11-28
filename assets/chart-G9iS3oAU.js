@@ -1,0 +1,1 @@
+var e=[1,2,3,4,5].map(e=>({fill:`var(--chart-${e})`,edge:`var(--chart-${e}-edge)`})),t={fill:`var(--chart-other)`,edge:`var(--chart-other-edge)`},n=n=>e[n%e.length]??t;export{n,t};

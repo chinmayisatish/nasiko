@@ -1,0 +1,1 @@
+import{t as e}from"./prefetch-D1RSdvEh.js";var t=({context:t,deps:n,preload:r})=>{r&&e(t.queryClient,n.sort)};export{t as loader};

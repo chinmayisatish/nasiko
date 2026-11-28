@@ -1,0 +1,1 @@
+import{j as e}from"./api-8L8n-fAl.js";import{S as t,g as n,h as r,o as i,p as a,x as o,y as s}from"./search-nOrJNfBw.js";var c=r({agent:n(t()),auto:i(o([a(1),a(`1`)])),mock:i(s().check(e(200))),debug:i(a(`turn`))}),l=e=>e.auto===1||e.auto===`1`;function u(e){return e===void 0?``:typeof e==`string`?e:typeof e==`object`?JSON.stringify(e):String(e)}export{c as n,l as r,u as t};

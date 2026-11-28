@@ -1,0 +1,1 @@
+var e=6048e5,t=9e5,n=6e5,r=12e4,i=29e3,a=.95,o=3e4,s=4e3,c=5e3,l=5e3;function u(e){if(!(typeof window<`u`&&typeof window.innerWidth==`number`&&window.innerWidth>0&&window.innerWidth<640))return e}export{a,t as c,u as d,o as i,i as l,c as n,s as o,r,e as s,l as t,n as u};

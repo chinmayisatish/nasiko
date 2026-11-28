@@ -1,0 +1,7 @@
+{
+  "script-src": [
+    "'sha256-g/FmV9nCOz6ngmji7DCkRQ+w0mUjOUnNBZJxO1JykBw='",
+    "'sha256-0GqRVwHDnRsPJ7j9aJpwq4yxNbdOQXENdywnF60ST0I='",
+    "'sha256-pXA+O6ngoQNVc1l1gcOvM2GCeFxrLLvxUY+ovSK4T+Y='"
+  ]
+}

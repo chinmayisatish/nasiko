@@ -1,0 +1,1 @@
+import{j as e}from"./api-8L8n-fAl.js";import{h as t,o as n,y as r}from"./search-nOrJNfBw.js";var i=[`general`,`limits`,`registry`,`mcp`],a=t({section:n(r().check(e(40)))});export{a as n,i as t};

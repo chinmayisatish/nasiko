@@ -1,0 +1,1 @@
+import{_ as e,a as t,g as n,o as r}from"./api-D9uc39j1.js";var i=(e,t=`recent`)=>void e.prefetchQuery(n({mode:`deployed`,sort:t})),a=(e,t=`all`)=>void e.prefetchQuery(n({mode:`drafts`,sort:t})),o=e=>void e.prefetchQuery(r);function s(n,r,i){n.prefetchQuery(e(r)),i&&n.prefetchQuery(t(i))}export{s as i,a as n,o as r,i as t};

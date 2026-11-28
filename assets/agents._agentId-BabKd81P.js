@@ -1,0 +1,1 @@
+import{t as e}from"./prefetch-D7CgczPE.js";var t=({context:t,params:n,preload:r})=>{r&&e(t.queryClient,n.agentId)};export{t as loader};
