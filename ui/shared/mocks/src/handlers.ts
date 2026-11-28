@@ -129,6 +129,7 @@ import { optimizationHandlers, resetOptimizationMock } from './optimization'
 import { buildWorkflowsState, workflowHandlers, type WorkflowsState } from './workflows'
 import { buildFlowsState, flowHandlers, type FlowsState } from './flows'
 import { evalsHandlers, resetEvalsMock } from './evals'
+import { switchsafeHandlers } from './switchsafe'
 import { eventHandlers } from './events'
 import {
   AGENTS_ONBOARDING_VARIANTS,
@@ -2178,15 +2179,18 @@ export const handlerGroups: Record<Mockable, HttpHandler[]> = {
   budgets: [],
   'budgets-fill': [],
   // Evals (mocks/evals.ts): the viewer's harnesses and sessions from the harness seed.
-  evals: evalsHandlers({
-    loggedIn: () => loggedIn,
-    unauthorized: () => unauthorized(),
-    absent: () => hasVariant('evals-absent'),
-    githubOff: () => hasVariant('evals-github-off'),
-    review: () => hasVariant('evals-review'),
-    harnessSeed: () => harnessData(),
-    viewerId: () => viewer().id,
-  }),
+  evals: [
+    ...evalsHandlers({
+      loggedIn: () => loggedIn,
+      unauthorized: () => unauthorized(),
+      absent: () => hasVariant('evals-absent'),
+      githubOff: () => hasVariant('evals-github-off'),
+      review: () => hasVariant('evals-review'),
+      harnessSeed: () => harnessData(),
+      viewerId: () => viewer().id,
+    }),
+    ...switchsafeHandlers(),
+  ],
   // Set after chatCtx below, like chat: its estate reads the other groups' state.
   overview: [],
   chat: [],

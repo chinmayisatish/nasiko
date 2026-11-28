@@ -20,6 +20,7 @@ export const copy = {
     connect: 'Connect',
     observe: 'Observe',
     evals: 'Evals',
+    switchsafe: 'SwitchSafe AI',
     views: 'Views',
     org: 'Organization',
     lab: 'Lab',

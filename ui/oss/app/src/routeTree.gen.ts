@@ -45,6 +45,11 @@ import { Route as AppSettingsOptimizationRouteImport } from './../../../shared/a
 import { Route as AppSettingsOptimizationTiersRouteImport } from './../../../shared/app-shell/src/routes/_app/settings.optimization-tiers'
 import { Route as AppSettingsPasswordRouteImport } from './../../../shared/app-shell/src/routes/_app/settings.password'
 import { Route as AppSettingsSecretsRouteImport } from './../../../shared/app-shell/src/routes/_app/settings.secrets'
+import { Route as AppSwitchsafeIndexRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.index'
+import { Route as AppSwitchsafeCompareRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.compare'
+import { Route as AppSwitchsafeDiscoveryRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.discovery'
+import { Route as AppSwitchsafeIntelligenceRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.intelligence'
+import { Route as AppSwitchsafeSettingsRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.settings'
 import { Route as AppWorkflowsIndexRouteImport } from './../../../shared/app-shell/src/routes/_app/workflows.index'
 import { Route as AppWorkflowsWorkflowIdRouteImport } from './../../../shared/app-shell/src/routes/_app/workflows.$workflowId'
 import { Route as AppWorkflowsDraftsRouteImport } from './../../../shared/app-shell/src/routes/_app/workflows.drafts'
@@ -231,6 +236,32 @@ const AppSettingsSecretsRoute = AppSettingsSecretsRouteImport.update({
   path: '/settings/secrets',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSwitchsafeIndexRoute = AppSwitchsafeIndexRouteImport.update({
+  id: '/switchsafe/',
+  path: '/switchsafe/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSwitchsafeCompareRoute = AppSwitchsafeCompareRouteImport.update({
+  id: '/switchsafe/compare',
+  path: '/switchsafe/compare',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSwitchsafeDiscoveryRoute = AppSwitchsafeDiscoveryRouteImport.update({
+  id: '/switchsafe/discovery',
+  path: '/switchsafe/discovery',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSwitchsafeIntelligenceRoute =
+  AppSwitchsafeIntelligenceRouteImport.update({
+    id: '/switchsafe/intelligence',
+    path: '/switchsafe/intelligence',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSwitchsafeSettingsRoute = AppSwitchsafeSettingsRouteImport.update({
+  id: '/switchsafe/settings',
+  path: '/switchsafe/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWorkflowsIndexRoute = AppWorkflowsIndexRouteImport.update({
   id: '/workflows/',
   path: '/workflows/',
@@ -285,6 +316,10 @@ export interface FileRoutesByFullPath {
   '/settings/optimization-tiers': typeof AppSettingsOptimizationTiersRoute
   '/settings/password': typeof AppSettingsPasswordRoute
   '/settings/secrets': typeof AppSettingsSecretsRoute
+  '/switchsafe/compare': typeof AppSwitchsafeCompareRoute
+  '/switchsafe/discovery': typeof AppSwitchsafeDiscoveryRoute
+  '/switchsafe/intelligence': typeof AppSwitchsafeIntelligenceRoute
+  '/switchsafe/settings': typeof AppSwitchsafeSettingsRoute
   '/workflows/$workflowId': typeof AppWorkflowsWorkflowIdRoute
   '/workflows/drafts': typeof AppWorkflowsDraftsRoute
   '/workflows/new': typeof AppWorkflowsNewRoute
@@ -297,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/mcp/': typeof AppMcpIndexRoute
   '/sessions/': typeof AppSessionsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/switchsafe/': typeof AppSwitchsafeIndexRoute
   '/workflows/': typeof AppWorkflowsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -327,6 +363,10 @@ export interface FileRoutesByTo {
   '/settings/optimization-tiers': typeof AppSettingsOptimizationTiersRoute
   '/settings/password': typeof AppSettingsPasswordRoute
   '/settings/secrets': typeof AppSettingsSecretsRoute
+  '/switchsafe/compare': typeof AppSwitchsafeCompareRoute
+  '/switchsafe/discovery': typeof AppSwitchsafeDiscoveryRoute
+  '/switchsafe/intelligence': typeof AppSwitchsafeIntelligenceRoute
+  '/switchsafe/settings': typeof AppSwitchsafeSettingsRoute
   '/workflows/$workflowId': typeof AppWorkflowsWorkflowIdRoute
   '/workflows/drafts': typeof AppWorkflowsDraftsRoute
   '/workflows/new': typeof AppWorkflowsNewRoute
@@ -339,6 +379,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof AppMcpIndexRoute
   '/sessions': typeof AppSessionsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/switchsafe': typeof AppSwitchsafeIndexRoute
   '/workflows': typeof AppWorkflowsIndexRoute
 }
 export interface FileRoutesById {
@@ -371,6 +412,10 @@ export interface FileRoutesById {
   '/_app/settings/optimization-tiers': typeof AppSettingsOptimizationTiersRoute
   '/_app/settings/password': typeof AppSettingsPasswordRoute
   '/_app/settings/secrets': typeof AppSettingsSecretsRoute
+  '/_app/switchsafe/compare': typeof AppSwitchsafeCompareRoute
+  '/_app/switchsafe/discovery': typeof AppSwitchsafeDiscoveryRoute
+  '/_app/switchsafe/intelligence': typeof AppSwitchsafeIntelligenceRoute
+  '/_app/switchsafe/settings': typeof AppSwitchsafeSettingsRoute
   '/_app/workflows/$workflowId': typeof AppWorkflowsWorkflowIdRoute
   '/_app/workflows/drafts': typeof AppWorkflowsDraftsRoute
   '/_app/workflows/new': typeof AppWorkflowsNewRoute
@@ -383,6 +428,7 @@ export interface FileRoutesById {
   '/_app/mcp/': typeof AppMcpIndexRoute
   '/_app/sessions/': typeof AppSessionsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/switchsafe/': typeof AppSwitchsafeIndexRoute
   '/_app/workflows/': typeof AppWorkflowsIndexRoute
 }
 export interface FileRouteTypes {
@@ -415,6 +461,10 @@ export interface FileRouteTypes {
     | '/settings/optimization-tiers'
     | '/settings/password'
     | '/settings/secrets'
+    | '/switchsafe/compare'
+    | '/switchsafe/discovery'
+    | '/switchsafe/intelligence'
+    | '/switchsafe/settings'
     | '/workflows/$workflowId'
     | '/workflows/drafts'
     | '/workflows/new'
@@ -427,6 +477,7 @@ export interface FileRouteTypes {
     | '/mcp/'
     | '/sessions/'
     | '/settings/'
+    | '/switchsafe/'
     | '/workflows/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -457,6 +508,10 @@ export interface FileRouteTypes {
     | '/settings/optimization-tiers'
     | '/settings/password'
     | '/settings/secrets'
+    | '/switchsafe/compare'
+    | '/switchsafe/discovery'
+    | '/switchsafe/intelligence'
+    | '/switchsafe/settings'
     | '/workflows/$workflowId'
     | '/workflows/drafts'
     | '/workflows/new'
@@ -469,6 +524,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/sessions'
     | '/settings'
+    | '/switchsafe'
     | '/workflows'
   id:
     | '__root__'
@@ -500,6 +556,10 @@ export interface FileRouteTypes {
     | '/_app/settings/optimization-tiers'
     | '/_app/settings/password'
     | '/_app/settings/secrets'
+    | '/_app/switchsafe/compare'
+    | '/_app/switchsafe/discovery'
+    | '/_app/switchsafe/intelligence'
+    | '/_app/switchsafe/settings'
     | '/_app/workflows/$workflowId'
     | '/_app/workflows/drafts'
     | '/_app/workflows/new'
@@ -512,6 +572,7 @@ export interface FileRouteTypes {
     | '/_app/mcp/'
     | '/_app/sessions/'
     | '/_app/settings/'
+    | '/_app/switchsafe/'
     | '/_app/workflows/'
   fileRoutesById: FileRoutesById
 }
@@ -774,6 +835,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSecretsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/switchsafe/': {
+      id: '/_app/switchsafe/'
+      path: '/switchsafe'
+      fullPath: '/switchsafe/'
+      preLoaderRoute: typeof AppSwitchsafeIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/switchsafe/compare': {
+      id: '/_app/switchsafe/compare'
+      path: '/switchsafe/compare'
+      fullPath: '/switchsafe/compare'
+      preLoaderRoute: typeof AppSwitchsafeCompareRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/switchsafe/discovery': {
+      id: '/_app/switchsafe/discovery'
+      path: '/switchsafe/discovery'
+      fullPath: '/switchsafe/discovery'
+      preLoaderRoute: typeof AppSwitchsafeDiscoveryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/switchsafe/intelligence': {
+      id: '/_app/switchsafe/intelligence'
+      path: '/switchsafe/intelligence'
+      fullPath: '/switchsafe/intelligence'
+      preLoaderRoute: typeof AppSwitchsafeIntelligenceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/switchsafe/settings': {
+      id: '/_app/switchsafe/settings'
+      path: '/switchsafe/settings'
+      fullPath: '/switchsafe/settings'
+      preLoaderRoute: typeof AppSwitchsafeSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/workflows/': {
       id: '/_app/workflows/'
       path: '/workflows'
@@ -839,6 +935,10 @@ interface AppRouteChildren {
   AppSettingsOptimizationTiersRoute: typeof AppSettingsOptimizationTiersRoute
   AppSettingsPasswordRoute: typeof AppSettingsPasswordRoute
   AppSettingsSecretsRoute: typeof AppSettingsSecretsRoute
+  AppSwitchsafeCompareRoute: typeof AppSwitchsafeCompareRoute
+  AppSwitchsafeDiscoveryRoute: typeof AppSwitchsafeDiscoveryRoute
+  AppSwitchsafeIntelligenceRoute: typeof AppSwitchsafeIntelligenceRoute
+  AppSwitchsafeSettingsRoute: typeof AppSwitchsafeSettingsRoute
   AppWorkflowsWorkflowIdRoute: typeof AppWorkflowsWorkflowIdRoute
   AppWorkflowsDraftsRoute: typeof AppWorkflowsDraftsRoute
   AppWorkflowsNewRoute: typeof AppWorkflowsNewRoute
@@ -851,6 +951,7 @@ interface AppRouteChildren {
   AppMcpIndexRoute: typeof AppMcpIndexRoute
   AppSessionsIndexRoute: typeof AppSessionsIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+  AppSwitchsafeIndexRoute: typeof AppSwitchsafeIndexRoute
   AppWorkflowsIndexRoute: typeof AppWorkflowsIndexRoute
 }
 
@@ -881,6 +982,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsOptimizationTiersRoute: AppSettingsOptimizationTiersRoute,
   AppSettingsPasswordRoute: AppSettingsPasswordRoute,
   AppSettingsSecretsRoute: AppSettingsSecretsRoute,
+  AppSwitchsafeCompareRoute: AppSwitchsafeCompareRoute,
+  AppSwitchsafeDiscoveryRoute: AppSwitchsafeDiscoveryRoute,
+  AppSwitchsafeIntelligenceRoute: AppSwitchsafeIntelligenceRoute,
+  AppSwitchsafeSettingsRoute: AppSwitchsafeSettingsRoute,
   AppWorkflowsWorkflowIdRoute: AppWorkflowsWorkflowIdRoute,
   AppWorkflowsDraftsRoute: AppWorkflowsDraftsRoute,
   AppWorkflowsNewRoute: AppWorkflowsNewRoute,
@@ -893,6 +998,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMcpIndexRoute: AppMcpIndexRoute,
   AppSessionsIndexRoute: AppSessionsIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
+  AppSwitchsafeIndexRoute: AppSwitchsafeIndexRoute,
   AppWorkflowsIndexRoute: AppWorkflowsIndexRoute,
 }
 

@@ -75,6 +75,7 @@ pub mod shutdown;
 pub use nasiko_spa as spa;
 pub mod spend_gate;
 pub mod state;
+pub mod switchsafe;
 pub mod telemetry;
 pub mod titling;
 pub mod transcribe;
@@ -403,6 +404,7 @@ where
         .merge(sessions::router())
         .merge(coding_agent_telemetry::router(state.clone()))
         .merge(evals::router())
+        .merge(switchsafe::router())
         .merge(maf::router(maf_run_limiter, maf_read_limiter))
         .merge(secrets::router())
         .merge(llm_configs::router())

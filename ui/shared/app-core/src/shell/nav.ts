@@ -17,6 +17,7 @@ import {
   Network,
   Plug,
   Settings,
+  Shield,
   SquareTerminal,
   Waypoints,
   Workflow,
@@ -54,6 +55,7 @@ export interface NavItem {
     | '/sessions'
     | '/flows'
     | '/evals'
+    | '/switchsafe'
     | '/tokenops'
     | '/optimization'
     | '/harnesses'
@@ -94,6 +96,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/flows', label: copy.nav.flows, icon: Network, group: 'observe', shared: false },
   // Harness sessions → eval dataset → model comparison (docs/superpowers/specs/2026-11-23-evals-design.md).
   { to: '/evals', label: copy.nav.evals, icon: FlaskConical, group: 'evals', shared: false },
+  {
+    to: '/switchsafe',
+    label: copy.nav.switchsafe,
+    icon: Shield,
+    group: 'evals',
+    shared: false,
+    also: ['/switchsafe/discovery', '/switchsafe/compare', '/switchsafe/intelligence', '/switchsafe/settings'],
+  },
   { to: '/tokenops', label: copy.nav.monitor, icon: DollarSign, group: 'tokenops', shared: true },
   // Budgets (Control) are Enterprise only (docs/requirements/budgets.md): the item is an EE nav patch, after Optimise.
   // What context optimization saves and your settings for it (plans/feat-optimization-page.md P7, P2).
