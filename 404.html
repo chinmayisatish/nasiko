@@ -6,9 +6,7 @@
   <script>
     // Preserve the original path and redirect to index.html handling SPA routing
     var path = location.pathname.replace(/^\/nasiko\//, '');
-    // Remove leading slash
     if (path.startsWith('/')) path = path.substring(1);
-    // Redirect to root with original path as hash for client-side router
     var newUrl = '/nasiko/' + (path ? '#/' + path : '');
     location.replace(newUrl);
   </script>
