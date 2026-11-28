@@ -107,8 +107,14 @@ pub async fn register(
         Err(r) => return r,
     };
 
-    let email = req.email.map(|e| e.trim().to_lowercase()).filter(|e| !e.is_empty());
-    let phone = req.phone_e164.map(|p| p.trim().to_string()).filter(|p| !p.is_empty());
+    let email = req
+        .email
+        .map(|e| e.trim().to_lowercase())
+        .filter(|e| !e.is_empty());
+    let phone = req
+        .phone_e164
+        .map(|p| p.trim().to_string())
+        .filter(|p| !p.is_empty());
 
     if email.is_none() && phone.is_none() {
         return bad_req("either email or phone_e164 is required");
@@ -149,13 +155,17 @@ pub async fn register(
         if existing_uid != uid {
             return (
                 StatusCode::CONFLICT,
-                Json(json!({ "error": "email or phone is already registered", "code": "conflict" })),
+                Json(
+                    json!({ "error": "email or phone is already registered", "code": "conflict" }),
+                ),
             )
                 .into_response();
         }
         return (
             StatusCode::CONFLICT,
-            Json(json!({ "error": "account already registered for this user", "code": "conflict" })),
+            Json(
+                json!({ "error": "account already registered for this user", "code": "conflict" }),
+            ),
         )
             .into_response();
     }
@@ -260,7 +270,9 @@ pub async fn send_otp(State(state): State<AppState>, Json(req): Json<SendOtpRequ
     let client = reqwest::Client::new();
     let dispatch = client
         .post(&delivery_url)
-        .json(&json!({ "target": target, "purpose": purpose, "code": code, "expires_in_secs": 600 }))
+        .json(
+            &json!({ "target": target, "purpose": purpose, "code": code, "expires_in_secs": 600 }),
+        )
         .send()
         .await;
 
@@ -314,10 +326,11 @@ pub async fn verify_otp(
     }
 
     if expected_hash != candidate_hash {
-        let _ = sqlx::query("UPDATE switchsafe_auth_otps SET attempts = attempts + 1 WHERE id = $1")
-            .bind(id)
-            .execute(&state.db)
-            .await;
+        let _ =
+            sqlx::query("UPDATE switchsafe_auth_otps SET attempts = attempts + 1 WHERE id = $1")
+                .bind(id)
+                .execute(&state.db)
+                .await;
         return bad_req("invalid verification code");
     }
 
@@ -391,7 +404,16 @@ pub async fn list_sessions(State(state): State<AppState>, claims: Claims) -> Res
         Err(r) => return r,
     };
 
-    let rows = sqlx::query_as::<_, (Uuid, String, String, chrono::DateTime<Utc>, chrono::DateTime<Utc>)>(
+    let rows = sqlx::query_as::<
+        _,
+        (
+            Uuid,
+            String,
+            String,
+            chrono::DateTime<Utc>,
+            chrono::DateTime<Utc>,
+        ),
+    >(
         "SELECT id, device_label, ip_address, expires_at, created_at \
          FROM switchsafe_user_sessions \
          WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > now() \

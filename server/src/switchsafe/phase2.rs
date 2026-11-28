@@ -94,7 +94,10 @@ pub fn redact_secrets(input: &str) -> PrivacyScanResult {
         ("openai_or_stripe_key", r"sk-[A-Za-z0-9_-]{12,}"),
         ("github_token", r"gh[pousr]_[A-Za-z0-9]{16,}"),
         ("aws_access_key", r"AKIA[0-9A-Z]{16}"),
-        ("bearer_jwt", r"Bearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+"),
+        (
+            "bearer_jwt",
+            r"Bearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+",
+        ),
     ];
 
     let mut redacted = input.to_string();
@@ -243,21 +246,30 @@ pub async fn route_task(
             "manual".to_string(),
             policy.fallback_model.clone(),
             0.015,
-            format!("Autopilot is disabled; using fallback model {}.", policy.fallback_model),
+            format!(
+                "Autopilot is disabled; using fallback model {}.",
+                policy.fallback_model
+            ),
         )
     } else if is_complex {
         (
             "complex".to_string(),
             policy.complex_model.clone(),
             0.054,
-            format!("Complex {} task routed to high-reliability balanced model.", req.language),
+            format!(
+                "Complex {} task routed to high-reliability balanced model.",
+                req.language
+            ),
         )
     } else {
         (
             "simple".to_string(),
             policy.simple_model.clone(),
             0.007,
-            format!("Routine {} task routed to economical fast model.", req.language),
+            format!(
+                "Routine {} task routed to economical fast model.",
+                req.language
+            ),
         )
     };
 

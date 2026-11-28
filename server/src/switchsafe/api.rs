@@ -53,9 +53,7 @@ pub async fn get_catalog(State(state): State<AppState>, claims: Claims) -> Respo
 }
 
 /// `POST /api/switchsafe/switch-safety` — evaluate whether switching to a cheaper model is safe.
-pub async fn post_switch_safety(
-    Json(req): Json<SwitchSafetyRequest>,
-) -> Response {
+pub async fn post_switch_safety(Json(req): Json<SwitchSafetyRequest>) -> Response {
     let result = safety::evaluate_switch_safety(&req);
     data(result)
 }
