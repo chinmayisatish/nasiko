@@ -1,0 +1,1 @@
+import{t as e}from"./compiler-runtime-QZYO18c0.js";import{t}from"./ChatPage-Dq3Df0_s.js";import{q as n}from"./index-DsOqvkCs.js";import{t as r}from"./jsx-runtime-LKYXHABd.js";var i=e(),a=r();function o(){let e=(0,i.c)(2),r=n.useSearch(),o;return e[0]===r?o=e[1]:(o=(0,a.jsx)(t,{search:r}),e[0]=r,e[1]=o),o}export{o as component};

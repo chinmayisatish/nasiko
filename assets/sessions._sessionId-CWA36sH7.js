@@ -1,0 +1,1 @@
+import{r as e}from"./api-DJKLFd3c.js";import{n as t}from"./api-BSQUjKEz.js";var n=({context:n,params:r,preload:i,deps:a})=>{i&&(a.view===`ledger`?e(n.queryClient,r.sessionId):t(n.queryClient,r.sessionId))};export{n as loader};

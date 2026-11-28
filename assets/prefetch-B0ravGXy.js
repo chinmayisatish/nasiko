@@ -1,1 +1,0 @@
-import{i as e}from"./window-B_jS9j3t.js";import{n as t,t as n}from"./api-DlyRrjwY.js";var r=(e,t)=>void e.prefetchQuery(n(t));function i(n,r){let i=e({preset:r.preset,from:r.from,to:r.to},new Date);n.prefetchQuery(t({status:r.status===`all`?void 0:r.status,q:r.q,sinceMs:i.start.getTime()}))}export{i as n,r as t};

@@ -1,17 +1,123 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <title>Redirecting...</title>
-  <script>
-    // Preserve the original path and redirect to index.html handling SPA routing
-    var path = location.pathname.replace(/^\/nasiko\//, '');
-    if (path.startsWith('/')) path = path.substring(1);
-    var newUrl = '/nasiko/' + (path ? '#/' + path : '');
-    location.replace(newUrl);
-  </script>
-</head>
-<body>
-  <p>Redirecting...</p>
-</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/nasiko/mark-nasiko.svg" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/nasiko/assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nasiko</title>
+    <script>
+(function () {
+  var KEY = "nasiko:stale-build-reload", WINDOW = 60000, MAX = 2, failed = false
+  function mounted() { var root = document.getElementById('root'); return !!(root && root.firstElementChild) }
+  function recent(now) {
+    try {
+      return String(sessionStorage.getItem(KEY) || '').split(',').map(Number)
+        .filter(function (at) { return at > 0 && now - at < WINDOW })
+    } catch (e) { return null }
+  }
+  function fallback(message) {
+    var root = document.getElementById('root')
+    if (!root || mounted()) return
+    var box = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button')
+    box.setAttribute('role', 'alert'); box.setAttribute('data-boot-error', '')
+    box.className = 'mx-auto mt-[20vh] max-w-lg px-4 text-sm'
+    p.textContent = message || 'Open Runtime could not load. It may have just been updated.'
+    b.type = 'button'; b.textContent = 'Reload'; b.className = 'mt-3 rounded-md border px-3 py-1'
+    b.addEventListener('click', function () { location.reload() })
+    box.appendChild(p); box.appendChild(b); root.appendChild(box)
+  }
+  function onError(event) {
+    var el = event.target, url = el && (el.src || el.href)
+    if (failed || mounted() || !url || String(url).indexOf('/assets/') < 0) return
+    if (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK') return
+    failed = true
+    // Offline is not a new version: wait for the connection, then load again (nothing has mounted, nothing to lose).
+    if (navigator.onLine === false) {
+      window.addEventListener('online', function () { location.reload() }, { once: true })
+      var offline = function () { fallback("You're offline. Open Runtime will load when the connection is back.") }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offline)
+      else offline()
+      return
+    }
+    var now = Date.now(), reloads = recent(now)
+    if (reloads && reloads.length < MAX) {
+      try { sessionStorage.setItem(KEY, reloads.concat([now]).join(',')); location.reload(); return } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fallback() })
+    else fallback()
+  }
+  window.addEventListener('error', onError, true)
+  window.addEventListener('load', function () { setTimeout(function () { if (mounted()) window.removeEventListener('error', onError, true) }, 0) })
+})()
+</script>
+    <script>globalThis.__zod_globalConfig={jitless:true}</script>
+    <script>
+      // Mode and colour theme before first paint (plans/feat-app-shell.md §5.2). The key names, theme
+      // ids and attribute duplicate shared/app-core/src/shell/theme.ts, which can't be imported here; theme.test.ts
+      // checks they match. theme.ts takes over after boot (menu changes, following the OS on System).
+      (function () {
+        var theme = null, accent = null
+        try { theme = localStorage.getItem('openruntime.theme'); accent = localStorage.getItem('openruntime.accent') } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') theme = 'system'
+        if (['teal', 'indigo', 'plum', 'carbon'].indexOf(accent) < 0) accent = 'carbon'
+        if (/\/login\/?$/.test(location.pathname)) accent = 'carbon'
+        var dark = theme === 'dark' || (theme === 'system' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.setAttribute('data-theme', accent)
+      })()
+    </script>
+    <script type="module" crossorigin src="/nasiko/assets/index-DsOqvkCs.js"></script>
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/rolldown-runtime-XKyaHtl9.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/react-BZk3575t.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/useRouter-6WgvU6eo.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/jsx-runtime-LKYXHABd.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/compiler-runtime-QZYO18c0.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/utils-Czd7TAPJ.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/useRenderElement-CEP7H-4Y.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/button-BhJJGdKA.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/useSelector-DQW9_lmH.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/useMatch-CaBFkaNV.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/link-BMLhVusS.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/root-DLTE-HSj.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/useSearch-DQHM9Xpw.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/useNavigate-DPrpe281.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/lazyRouteComponent-DGB4XPKS.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/not-found-DIgawKw1.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/load-client-BQt7BI2m.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/store-Ftqt59jH.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/reduced-motion-2fDGfAC9.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/VisualElement-5E3cHLfi.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/queryOptions-Dfvzj6n2.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/client-XpI9jxK9.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/auth-DOTegRJ2.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/detect-BfwglBKJ.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/draftKeys-DCP3AweR.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/preload-helper-C7m1Zowu.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/copy-BsZOai3L.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/api-8L8n-fAl.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-nOrJNfBw.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-CsQkVt7Z.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-Cs0T_6UF.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/context-BWNMDWgY.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-8gD5A9DM.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-CLReVMmP.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-BnM97Ev-.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-C46u_Wv1.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-AB9HoD3R.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-Cv18aTYs.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/search-C0OqfdJd.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/utils-BHmKLvsQ.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/removable-DB4BTtWO.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/QueryErrorResetBoundary-B1TwtN5U.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/markBars-6rAyMzPQ.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/createLucideIcon-C9Wij_WC.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/info-cwjUJfJE.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/react-CdrIi_v0.js">
+    <link rel="modulepreload" crossorigin href="/nasiko/assets/mutation-lVVg1ZSA.js">
+    <link rel="stylesheet" crossorigin href="/nasiko/assets/index-BQFMW4Ap.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

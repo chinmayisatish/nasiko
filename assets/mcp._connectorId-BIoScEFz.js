@@ -1,1 +1,0 @@
-import{n as e}from"./prefetch-ePqDCLlF.js";var t=({context:t,params:n,preload:r})=>{r&&e(t.queryClient,n.connectorId)};export{t as loader};

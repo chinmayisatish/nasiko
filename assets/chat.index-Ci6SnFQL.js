@@ -1,1 +1,0 @@
-import{r as e}from"./api-D0ouLVVM.js";var t=({context:t,preload:n})=>{n&&e(t.queryClient)};export{t as loader};
