@@ -98,8 +98,10 @@ export function SwitchSafeComparePage() {
   const [taskPrompt, setTaskPrompt] = useState(
     'Fix race condition in async job queue heartbeat and add regression test.',
   )
-  const [minSamples, setMinSamples] = useState(settings?.min_sample_size ?? 10)
-  const [maxDropPct, setMaxDropPct] = useState(settings?.max_quality_drop_pct ?? 5.0)
+  const [minSamplesOverride, setMinSamplesOverride] = useState<number | null>(null)
+  const [maxDropOverride, setMaxDropOverride] = useState<number | null>(null)
+  const minSamples = minSamplesOverride ?? settings?.min_sample_size ?? 10
+  const maxDropPct = maxDropOverride ?? settings?.max_quality_drop_pct ?? 5.0
   const [sampleCount, setSampleCount] = useState(25)
 
   const [finderPriority, setFinderPriority] = useState<'quality' | 'cost' | 'speed'>('quality')
@@ -346,7 +348,7 @@ export function SwitchSafeComparePage() {
                     min={1}
                     max={100}
                     value={minSamples}
-                    onChange={(e) => setMinSamples(Number(e.target.value) || 1)}
+                    onChange={(e) => setMinSamplesOverride(Number(e.target.value) || 1)}
                     className="h-8 rounded-lg border-white/10 bg-black/40 text-xs text-zinc-200 tabular-nums"
                   />
                 </div>
@@ -362,7 +364,7 @@ export function SwitchSafeComparePage() {
                   max={25}
                   step={0.5}
                   value={maxDropPct}
-                  onChange={(e) => setMaxDropPct(Number(e.target.value) || 0)}
+                  onChange={(e) => setMaxDropOverride(Number(e.target.value) || 0)}
                   className="h-8 rounded-lg border-white/10 bg-black/40 text-xs text-zinc-200 tabular-nums"
                 />
               </div>
@@ -653,6 +655,7 @@ export function SwitchSafeComparePage() {
               </div>
               <Button
                 type="button"
+                disabled={recommendMut.isPending}
                 onClick={() =>
                   recommendMut.mutate({
                     task_description: taskPrompt,
@@ -667,6 +670,9 @@ export function SwitchSafeComparePage() {
               >
                 {recommendMut.isPending ? 'Analyzing…' : 'Find Best Model & Agent'}
               </Button>
+              {recommendMut.isError ? (
+                <p className="text-red-400">Failed to fetch model recommendations.</p>
+              ) : null}
             </div>
           </Panel>
 
@@ -744,10 +750,11 @@ export function SwitchSafeComparePage() {
             <div className="flex gap-2">
               <Button
                 type="button"
+                disabled={routeTaskMut.isPending}
                 onClick={() => routeTaskMut.mutate({ task_prompt: taskPrompt, language })}
                 className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
               >
-                Test Routing Decision
+                {routeTaskMut.isPending ? 'Routing…' : 'Test Routing Decision'}
               </Button>
               <Button
                 type="button"

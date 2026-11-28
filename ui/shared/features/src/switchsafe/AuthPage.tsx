@@ -48,32 +48,62 @@ export function SwitchSafeAuthPage() {
       return
     }
     const purpose = mode === 'recover' ? 'reset' : mode === 'signup' ? 'verify' : 'login'
+    const dispatchOtp = () => {
+      sendOtpMut.mutate(
+        { target, purpose },
+        {
+          onSuccess: () => {
+            setOtpSent(true)
+            setStatusMsg(`Verification code sent to ${target}.`)
+          },
+          onError: (err) =>
+            setErrorMsg(
+              err instanceof Error && err.message
+                ? err.message
+                : 'Could not send verification code. Ensure OTP delivery provider is configured.',
+            ),
+        },
+      )
+    }
+
     if (mode === 'signup') {
+      if (password && password.length < 8) {
+        setErrorMsg('Password must be at least 8 characters.')
+        return
+      }
       registerMut.mutate(
         channel === 'email'
           ? { email: target, password: password || undefined }
           : { phone_e164: target, password: password || undefined },
-      )
-    }
-    sendOtpMut.mutate(
-      { target, purpose },
-      {
-        onSuccess: () => {
-          setOtpSent(true)
-          setStatusMsg(`Verification code sent to ${target}.`)
+        {
+          onSuccess: dispatchOtp,
+          onError: (err) =>
+            setErrorMsg(
+              err instanceof Error && err.message
+                ? err.message
+                : 'Registration failed. Account may already exist.',
+            ),
         },
-        onError: () => setErrorMsg('Could not send verification code. Check your input.'),
-      },
-    )
+      )
+      return
+    }
+    dispatchOtp()
   }
 
   const handleVerifyOtp = () => {
     setErrorMsg('')
+    if (otpCode.trim().length < 4) {
+      setErrorMsg('Please enter the verification code.')
+      return
+    }
     verifyOtpMut.mutate(
       { target, code: otpCode.trim() },
       {
         onSuccess: () => setStatusMsg('Verified and signed in successfully.'),
-        onError: () => setErrorMsg('Invalid or expired verification code.'),
+        onError: (err) =>
+          setErrorMsg(
+            err instanceof Error && err.message ? err.message : 'Invalid or expired verification code.',
+          ),
       },
     )
   }

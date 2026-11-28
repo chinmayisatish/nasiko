@@ -50,7 +50,7 @@ export function SwitchSafeDashboardPage() {
   const [search, setSearch] = useState('')
   const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart')
 
-  const { data: catalog = [] } = useSwitchSafeCatalog()
+  const { data: catalog = [], isError: catalogError } = useSwitchSafeCatalog()
   const { data: battles = [] } = useSwitchSafeBattles()
   const { data: settings } = useSwitchSafeSettings()
   const { data: evalRuns = [] } = useEvalRuns()
@@ -115,6 +115,12 @@ export function SwitchSafeDashboardPage() {
       }
     >
       {/* KPI Row */}
+      {catalogError ? (
+        <Panel className="mb-4 border-red-500/40 bg-red-950/20 text-xs text-red-300">
+          Unable to load live SwitchSafe catalog from the backend. Verify your session and API
+          server status.
+        </Panel>
+      ) : null}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <KpiCard
           label="Total Evaluations"

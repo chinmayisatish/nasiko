@@ -44,8 +44,9 @@ fn internal_err(context: &str, err: impl std::fmt::Display) -> Response {
 
 /// `GET /api/switchsafe/catalog` — models, coding agents, and platforms.
 pub async fn get_catalog(State(state): State<AppState>, claims: Claims) -> Response {
-    let Ok(uid) = user_id(&claims) else {
-        return user_id(&claims).unwrap_err();
+    let uid = match user_id(&claims) {
+        Ok(id) => id,
+        Err(r) => return r,
     };
     let entries = catalog::build_catalog(&state.db, uid).await;
     data(entries)
@@ -65,8 +66,9 @@ pub async fn post_recommend(
     claims: Claims,
     Json(req): Json<RecommendationRequest>,
 ) -> Response {
-    let Ok(uid) = user_id(&claims) else {
-        return user_id(&claims).unwrap_err();
+    let uid = match user_id(&claims) {
+        Ok(id) => id,
+        Err(r) => return r,
     };
     let entries = catalog::build_catalog(&state.db, uid).await;
     let models: Vec<_> = entries
@@ -237,6 +239,13 @@ pub async fn create_battle(
         Ok(id) => id,
         Err(r) => return r,
     };
+    if req.title.trim().is_empty() || req.models.len() < 2 {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "error": "title and at least 2 models are required", "code": "bad_request" })),
+        )
+            .into_response();
+    }
     let models_json = json!(req.models);
     let results_json = json!([]);
     let row = sqlx::query_scalar::<_, Uuid>(
@@ -315,6 +324,13 @@ pub async fn create_benchmark(
         Ok(id) => id,
         Err(r) => return r,
     };
+    if req.name.trim().is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "error": "benchmark name is required", "code": "bad_request" })),
+        )
+            .into_response();
+    }
     let row = sqlx::query_scalar::<_, Uuid>(
         "INSERT INTO switchsafe_benchmarks \
          (user_id, name, description, language, task_category, tasks) \

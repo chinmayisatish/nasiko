@@ -134,10 +134,35 @@ pub async fn register(
         None => None,
     };
 
+    let existing = sqlx::query_scalar::<_, Uuid>(
+        "SELECT user_id FROM switchsafe_auth_accounts \
+         WHERE ($1::text IS NOT NULL AND email = $1) \
+            OR ($2::text IS NOT NULL AND phone_e164 = $2) \
+         LIMIT 1",
+    )
+    .bind(&email)
+    .bind(&phone)
+    .fetch_optional(&state.db)
+    .await;
+
+    if let Ok(Some(existing_uid)) = existing {
+        if existing_uid != uid {
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({ "error": "email or phone is already registered", "code": "conflict" })),
+            )
+                .into_response();
+        }
+        return (
+            StatusCode::CONFLICT,
+            Json(json!({ "error": "account already registered for this user", "code": "conflict" })),
+        )
+            .into_response();
+    }
+
     let res = sqlx::query(
         "INSERT INTO switchsafe_auth_accounts (user_id, email, phone_e164, password_hash) \
-         VALUES ($1, $2, $3, $4) \
-         ON CONFLICT (email) DO NOTHING",
+         VALUES ($1, $2, $3, $4)",
     )
     .bind(uid)
     .bind(&email)
@@ -159,7 +184,8 @@ pub async fn register(
     }
 }
 
-/// `POST /api/switchsafe/auth/otp/send` — generates a 6-digit OTP and stores only its SHA-256 hash.
+/// `POST /api/switchsafe/auth/otp/send` — generates a 6-digit OTP, enforces rate limits,
+/// stores only its SHA-256 hash, and dispatches via `SWITCHSAFE_OTP_WEBHOOK_URL` if configured.
 pub async fn send_otp(State(state): State<AppState>, Json(req): Json<SendOtpRequest>) -> Response {
     let target = req.target.trim().to_lowercase();
     if target.is_empty() {
@@ -169,6 +195,43 @@ pub async fn send_otp(State(state): State<AppState>, Json(req): Json<SendOtpRequ
         "login" | "verify" | "reset" => req.purpose.as_str(),
         _ => return bad_req("invalid purpose"),
     };
+
+    let webhook_url = std::env::var("SWITCHSAFE_OTP_WEBHOOK_URL")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+
+    let Some(delivery_url) = webhook_url else {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({
+                "error": "Email/SMS OTP delivery provider is not configured (set SWITCHSAFE_OTP_WEBHOOK_URL).",
+                "code": "provider_unconfigured"
+            })),
+        )
+            .into_response();
+    };
+
+    // Rate-limit: 60-second cooldown between OTP requests for the same target.
+    let recent_count = sqlx::query_scalar::<_, i64>(
+        "SELECT COUNT(*) FROM switchsafe_auth_otps \
+         WHERE target = $1 AND created_at > now() - interval '60 seconds'",
+    )
+    .bind(&target)
+    .fetch_one(&state.db)
+    .await
+    .unwrap_or(0);
+
+    if recent_count > 0 {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({
+                "error": "Please wait 60 seconds before requesting another verification code.",
+                "code": "rate_limited"
+            })),
+        )
+            .into_response();
+    }
 
     let code = format!("{:06}", rand::rng().random_range(0..1_000_000));
     let code_hash = hash_otp(&target, &code);
@@ -185,13 +248,39 @@ pub async fn send_otp(State(state): State<AppState>, Json(req): Json<SendOtpRequ
     .execute(&state.db)
     .await;
 
-    match res {
-        Ok(_) => data(json!({ "sent": true, "expires_in_secs": 600 })),
-        Err(e) => {
-            tracing::error!(%e, "switchsafe otp insert failed");
+    if let Err(e) = res {
+        tracing::error!(%e, "switchsafe otp insert failed");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": "failed to issue otp", "code": "internal_error" })),
+        )
+            .into_response();
+    }
+
+    let client = reqwest::Client::new();
+    let dispatch = client
+        .post(&delivery_url)
+        .json(&json!({ "target": target, "purpose": purpose, "code": code, "expires_in_secs": 600 }))
+        .send()
+        .await;
+
+    match dispatch {
+        Ok(resp) if resp.status().is_success() => {
+            data(json!({ "sent": true, "expires_in_secs": 600 }))
+        }
+        Ok(resp) => {
+            tracing::error!(status = %resp.status(), "switchsafe otp delivery webhook rejected");
             (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(json!({ "error": "failed to issue otp", "code": "internal_error" })),
+                StatusCode::BAD_GATEWAY,
+                Json(json!({ "error": "OTP delivery provider rejected the request", "code": "delivery_failed" })),
+            )
+                .into_response()
+        }
+        Err(e) => {
+            tracing::error!(%e, "switchsafe otp delivery webhook failed");
+            (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({ "error": "failed to reach OTP delivery provider", "code": "delivery_failed" })),
             )
                 .into_response()
         }
@@ -232,10 +321,17 @@ pub async fn verify_otp(
         return bad_req("invalid verification code");
     }
 
-    let _ = sqlx::query("UPDATE switchsafe_auth_otps SET consumed_at = now() WHERE id = $1")
-        .bind(id)
-        .execute(&state.db)
-        .await;
+    let consumed = sqlx::query_scalar::<_, Uuid>(
+        "UPDATE switchsafe_auth_otps SET consumed_at = now() \
+         WHERE id = $1 AND consumed_at IS NULL RETURNING id",
+    )
+    .bind(id)
+    .fetch_optional(&state.db)
+    .await;
+
+    if !matches!(consumed, Ok(Some(_))) {
+        return bad_req("verification code already used");
+    }
 
     let _ = sqlx::query(
         "UPDATE switchsafe_auth_accounts \
@@ -347,4 +443,28 @@ pub async fn delete_account(State(state): State<AppState>, claims: Claims) -> Re
         .execute(&state.db)
         .await;
     data(json!({ "deleted": true }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validates_e164_numbers() {
+        assert!(is_valid_e164("+919876543210"));
+        assert!(is_valid_e164("+14155552671"));
+        assert!(!is_valid_e164("9876543210"));
+        assert!(!is_valid_e164("+123"));
+        assert!(!is_valid_e164("+91-9876543210"));
+    }
+
+    #[test]
+    fn hashes_otp_consistently() {
+        let a = hash_otp("User@Example.com", "123456");
+        let b = hash_otp("user@example.com", "123456");
+        let c = hash_otp("user@example.com", "654321");
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+        assert_eq!(a.len(), 64);
+    }
 }

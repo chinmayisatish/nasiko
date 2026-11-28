@@ -97,6 +97,8 @@ rust-embed = { workspace = true }
 mime_guess = { workspace = true }
 hex = { workspace = true }
 hmac = { workspace = true }
+bcrypt = { workspace = true }
+regex = { workspace = true }
 dashmap = { workspace = true }
 async-trait = { workspace = true }
 rand = { workspace = true }

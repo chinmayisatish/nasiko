@@ -194,7 +194,7 @@ pub async fn put_autopilot(
     data(policy)
 }
 
-/// `POST /api/switchsafe/autopilot/route` — evaluate & log a routing decision without exceeding limits.
+/// `POST /api/switchsafe/autopilot/route` — evaluate & log a routing decision using saved policy.
 pub async fn route_task(
     State(state): State<AppState>,
     claims: Claims,
@@ -205,26 +205,67 @@ pub async fn route_task(
         Err(r) => return r,
     };
 
+    let policy = sqlx::query_as::<_, (bool, String, String, String, f64, f64)>(
+        "SELECT enabled, simple_model, complex_model, fallback_model, \
+         max_cost_per_task_usd, min_quality_score \
+         FROM switchsafe_autopilot_rules WHERE user_id = $1",
+    )
+    .bind(uid)
+    .fetch_optional(&state.db)
+    .await
+    .ok()
+    .flatten()
+    .map(|r| AutopilotPolicy {
+        enabled: r.0,
+        simple_model: r.1,
+        complex_model: r.2,
+        fallback_model: r.3,
+        max_cost_per_task_usd: r.4,
+        min_quality_score: r.5,
+    })
+    .unwrap_or(AutopilotPolicy {
+        enabled: true,
+        simple_model: "gemini-2.5-flash".to_string(),
+        complex_model: "claude-3-5-sonnet".to_string(),
+        fallback_model: "gpt-4o-mini".to_string(),
+        max_cost_per_task_usd: 0.15,
+        min_quality_score: 85.0,
+    });
+
     let prompt_lower = req.task_prompt.to_lowercase();
     let is_complex = prompt_lower.contains("architecture")
         || prompt_lower.contains("race")
         || prompt_lower.contains("migration")
         || req.task_prompt.len() > 160;
 
-    let (complexity, selected, est_cost, reason) = if is_complex {
+    let (complexity, candidate, est_cost, reason) = if !policy.enabled {
+        (
+            "manual".to_string(),
+            policy.fallback_model.clone(),
+            0.015,
+            format!("Autopilot is disabled; using fallback model {}.", policy.fallback_model),
+        )
+    } else if is_complex {
         (
             "complex".to_string(),
-            "claude-3-5-sonnet".to_string(),
+            policy.complex_model.clone(),
             0.054,
             format!("Complex {} task routed to high-reliability balanced model.", req.language),
         )
     } else {
         (
             "simple".to_string(),
-            "gemini-2.5-flash".to_string(),
+            policy.simple_model.clone(),
             0.007,
             format!("Routine {} task routed to economical fast model.", req.language),
         )
+    };
+
+    let within_budget = est_cost <= policy.max_cost_per_task_usd;
+    let selected = if within_budget {
+        candidate
+    } else {
+        policy.fallback_model
     };
 
     let _ = sqlx::query(
@@ -244,7 +285,7 @@ pub async fn route_task(
         selected_model: selected,
         reason,
         estimated_cost_usd: est_cost,
-        within_budget_limit: true,
+        within_budget_limit: within_budget,
     })
 }
 
@@ -289,6 +330,13 @@ pub async fn create_project(
         Ok(id) => id,
         Err(r) => return r,
     };
+    if req.name.trim().is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "error": "project name is required", "code": "bad_request" })),
+        )
+            .into_response();
+    }
 
     let id = sqlx::query_scalar::<_, Uuid>(
         "INSERT INTO switchsafe_projects (user_id, name, architecture_notes, coding_preferences, instructions) \

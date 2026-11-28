@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { cn } from '@nasiko/ui/lib/utils'
 import { Button } from '@nasiko/ui/primitives/button'
 import { Input } from '@nasiko/ui/primitives/input'
@@ -44,6 +45,7 @@ export function SwitchSafeShell({
   children: ReactNode
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const [notifOpen, setNotifOpen] = useState(false)
 
   return (
     <div className="relative min-h-screen bg-[#08080b] text-zinc-100 antialiased selection:bg-red-600/30">
@@ -106,16 +108,40 @@ export function SwitchSafeShell({
               <span className="hidden sm:inline">Account</span>
             </Link>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Notifications"
-              className="relative h-8 w-8 rounded-lg border border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white"
-            >
-              <Bell className="h-3.5 w-3.5" />
-              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-red-500" />
-            </Button>
+            <div className="relative">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Notifications"
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen((o) => !o)}
+                className="relative h-8 w-8 rounded-lg border border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-red-500" />
+              </Button>
+              {notifOpen ? (
+                <div
+                  role="region"
+                  aria-label="SwitchSafe notifications"
+                  className="absolute right-0 z-30 mt-2 w-72 rounded-xl border border-white/10 bg-[#14141b] p-3 text-xs shadow-xl shadow-black/60"
+                >
+                  <div className="mb-2 flex items-center justify-between font-semibold text-white">
+                    <span>Notifications</span>
+                    <span className="text-[11px] font-normal text-zinc-400">{provenance}</span>
+                  </div>
+                  <ul className="space-y-2 text-zinc-300">
+                    <li className="rounded-lg border border-white/5 bg-black/30 p-2">
+                      Budget Guardian active — monitor spend in Workspace &amp; Settings.
+                    </li>
+                    <li className="rounded-lg border border-white/5 bg-black/30 p-2">
+                      Run paired Nasiko evals to unlock Measured switch-safety verdicts.
+                    </li>
+                  </ul>
+                </div>
+              ) : null}
+            </div>
           </div>
         </header>
 

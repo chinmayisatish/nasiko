@@ -61,6 +61,7 @@ Copy `.env.example` to `.env` and configure your local secrets (never commit `.e
 - `SECRETS_ENCRYPTION_KEY`, `JWT_SECRET`, `AGENT_JWT_SECRET`, `ADMIN_PASSWORD`
 - `OPENAI_API_KEY` (and optional Anthropic/Gemini keys configured via Settings → LLM router)
 - `EVAL_ENABLED=true`
+- `SWITCHSAFE_OTP_WEBHOOK_URL` (optional webhook endpoint for real email/SMS OTP delivery; if unset, `/api/switchsafe/auth/otp/send` fails closed with `503 provider_unconfigured`)
 
 ### 2. Full Stack (Docker Compose)
 ```sh

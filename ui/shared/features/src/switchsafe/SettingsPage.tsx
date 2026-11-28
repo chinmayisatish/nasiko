@@ -192,6 +192,17 @@ export function SwitchSafeSettingsPage() {
                 >
                   {confirmDelete ? 'Click Again to Confirm Account Deletion' : 'Delete Account'}
                 </Button>
+                {logoutAllMut.isSuccess ? (
+                  <p className="w-full text-emerald-400">All active sessions revoked.</p>
+                ) : null}
+                {logoutAllMut.isError || deleteAccountMut.isError ? (
+                  <p className="w-full text-red-400">
+                    Account action failed. Please sign in and retry.
+                  </p>
+                ) : null}
+                {deleteAccountMut.isSuccess ? (
+                  <p className="w-full text-amber-300">Account profile deleted.</p>
+                ) : null}
               </div>
             </div>
           ) : tab === 'projects' ? (
@@ -254,6 +265,9 @@ export function SwitchSafeSettingsPage() {
                     </Button>
                   </div>
                 ))}
+                {createProjectMut.isError ? (
+                  <p className="text-red-400">Failed to save project workspace.</p>
+                ) : null}
               </div>
             </div>
           ) : tab === 'wallet' ? (
@@ -393,6 +407,9 @@ export function SwitchSafeSettingsPage() {
                   Save Changes
                 </Button>
                 {savedMsg ? <span className="text-emerald-400">{savedMsg}</span> : null}
+                {updateMut.isError ? (
+                  <span className="text-red-400">Failed to save settings. Check your session.</span>
+                ) : null}
               </div>
             </div>
           )}

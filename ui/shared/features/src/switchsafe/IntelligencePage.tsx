@@ -217,11 +217,17 @@ export function SwitchSafeIntelligencePage() {
             />
             <Button
               type="button"
+              disabled={privacyScanMut.isPending}
               onClick={() => privacyScanMut.mutate(privacyInput)}
               className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
             >
-              Scan & Redact Secrets
+              {privacyScanMut.isPending ? 'Scanning…' : 'Scan & Redact Secrets'}
             </Button>
+            {privacyScanMut.isError ? (
+              <p className="text-xs text-red-400">
+                Secret scan failed. Check your session or backend connection.
+              </p>
+            ) : null}
           </Panel>
           <Panel className="space-y-3">
             <h2 className="text-sm font-semibold text-white">Redacted Output</h2>
