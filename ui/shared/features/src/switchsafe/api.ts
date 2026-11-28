@@ -1,11 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiData } from '@nasiko/data-access/client'
 import type {
+  AccountProfile,
+  AutopilotDecision,
+  AutopilotPolicy,
   BattleRecord,
   CatalogEntry,
   CustomBenchmark,
+  PrivacyScanResult,
+  ProjectMemory,
   RecommendationRequest,
   RecommendationResponse,
+  SessionInfo,
   SwitchSafeSettings,
   SwitchSafetyRequest,
   SwitchSafetyResult,
@@ -17,6 +23,10 @@ export const switchSafeKeys = {
   battles: ['switchsafe', 'battles'] as const,
   benchmarks: ['switchsafe', 'benchmarks'] as const,
   settings: ['switchsafe', 'settings'] as const,
+  autopilot: ['switchsafe', 'autopilot'] as const,
+  projects: ['switchsafe', 'projects'] as const,
+  authMe: ['switchsafe', 'auth', 'me'] as const,
+  authSessions: ['switchsafe', 'auth', 'sessions'] as const,
 }
 
 const jsonReq = (method: 'POST' | 'PUT', body: unknown): RequestInit => ({
@@ -102,5 +112,126 @@ export function useCreateBenchmark() {
       tasks: { id: string; title: string; language: string }[]
     }) => apiData<{ id: string }>('/api/switchsafe/benchmarks', jsonReq('POST', req)),
     onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.benchmarks }),
+  })
+}
+
+export function useAutopilotPolicy() {
+  return useQuery({
+    queryKey: switchSafeKeys.autopilot,
+    queryFn: ({ signal }) => apiData<AutopilotPolicy>('/api/switchsafe/autopilot', { signal }),
+  })
+}
+
+export function useUpdateAutopilotPolicy() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (p: AutopilotPolicy) =>
+      apiData<AutopilotPolicy>('/api/switchsafe/autopilot', jsonReq('PUT', p)),
+    onSuccess: (d) => qc.setQueryData(switchSafeKeys.autopilot, d),
+  })
+}
+
+export function useRouteTask() {
+  return useMutation({
+    mutationFn: (req: { task_prompt: string; language: string }) =>
+      apiData<AutopilotDecision>('/api/switchsafe/autopilot/route', jsonReq('POST', req)),
+  })
+}
+
+export function useProjects() {
+  return useQuery({
+    queryKey: switchSafeKeys.projects,
+    queryFn: ({ signal }) => apiData<ProjectMemory[]>('/api/switchsafe/projects', { signal }),
+  })
+}
+
+export function useCreateProject() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (req: {
+      name: string
+      architecture_notes: string
+      coding_preferences: string
+      instructions: string
+    }) => apiData<{ id: string }>('/api/switchsafe/projects', jsonReq('POST', req)),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.projects }),
+  })
+}
+
+export function useDeleteProject() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiData<{ deleted: boolean }>(`/api/switchsafe/projects/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.projects }),
+  })
+}
+
+export function usePrivacyScan() {
+  return useMutation({
+    mutationFn: (content: string) =>
+      apiData<PrivacyScanResult>('/api/switchsafe/privacy/scan', jsonReq('POST', { content })),
+  })
+}
+
+export function useSwitchSafeAccount() {
+  return useQuery({
+    queryKey: switchSafeKeys.authMe,
+    queryFn: ({ signal }) => apiData<AccountProfile>('/api/switchsafe/auth/me', { signal }),
+  })
+}
+
+export function useSwitchSafeSessions() {
+  return useQuery({
+    queryKey: switchSafeKeys.authSessions,
+    queryFn: ({ signal }) => apiData<SessionInfo[]>('/api/switchsafe/auth/sessions', { signal }),
+  })
+}
+
+export function useRegisterAccount() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (req: { email?: string; phone_e164?: string; password?: string }) =>
+      apiData<{ registered: boolean }>('/api/switchsafe/auth/register', jsonReq('POST', req)),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.authMe }),
+  })
+}
+
+export function useSendOtp() {
+  return useMutation({
+    mutationFn: (req: { target: string; purpose: 'login' | 'verify' | 'reset' }) =>
+      apiData<{ sent: boolean; expires_in_secs: number }>(
+        '/api/switchsafe/auth/otp/send',
+        jsonReq('POST', req),
+      ),
+  })
+}
+
+export function useVerifyOtp() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (req: { target: string; code: string }) =>
+      apiData<{ verified: boolean }>('/api/switchsafe/auth/otp/verify', jsonReq('POST', req)),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.authMe }),
+  })
+}
+
+export function useLogoutAllDevices() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      apiData<{ revoked_all: boolean }>('/api/switchsafe/auth/logout-all', { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.authSessions }),
+  })
+}
+
+export function useDeleteAccount() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      apiData<{ deleted: boolean }>('/api/switchsafe/auth/account', { method: 'DELETE' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.authMe }),
   })
 }

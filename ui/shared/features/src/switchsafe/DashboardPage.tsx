@@ -313,6 +313,10 @@ export function SwitchSafeDashboardPage() {
               <span>Budget threshold check</span>
               <span className="text-zinc-500">OK</span>
             </li>
+            <li className="flex items-center justify-between text-zinc-300">
+              <span>Price alert: Gemini 2.5 Flash tier</span>
+              <span className="text-amber-400">Sample</span>
+            </li>
           </ul>
         </Panel>
 

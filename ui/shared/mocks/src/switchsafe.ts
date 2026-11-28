@@ -1,10 +1,16 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import { evaluateSwitchSafetyLocal } from '@nasiko/features/switchsafe/safety'
 import type {
+  AccountProfile,
+  AutopilotDecision,
+  AutopilotPolicy,
   BattleRecord,
   CatalogEntry,
   CustomBenchmark,
+  PrivacyScanResult,
+  ProjectMemory,
   RecommendationRequest,
+  SessionInfo,
   SwitchSafeSettings,
   SwitchSafetyRequest,
 } from '@nasiko/features/switchsafe/types'
@@ -210,6 +216,36 @@ let settingsState: SwitchSafeSettings = {
   preferred_currency: 'USD',
 }
 
+let autopilotState: AutopilotPolicy = {
+  enabled: true,
+  simple_model: 'gemini-2.5-flash',
+  complex_model: 'claude-3-5-sonnet',
+  fallback_model: 'gpt-4o',
+  max_cost_per_task_usd: 0.15,
+  min_quality_score: 85,
+}
+
+let projectsState: ProjectMemory[] = []
+
+const accountState: AccountProfile = {
+  user_id: 'demo-user-01',
+  email: 'chinmayi.satish235@gmail.com',
+  phone_e164: null,
+  email_verified: false,
+  phone_verified: false,
+  two_factor_enabled: false,
+}
+
+let sessionsState: SessionInfo[] = [
+  {
+    id: 'sess-001',
+    device_label: 'Chrome / macOS',
+    ip_address: '203.0.113.42',
+    expires_at: new Date(Date.now() + 7 * 86400 * 1000).toISOString(),
+    created_at: new Date().toISOString(),
+  },
+]
+
 const battlesState: BattleRecord[] = [
   {
     id: 'sample-battle-1',
@@ -295,7 +331,7 @@ export function switchsafeHandlers(): HttpHandler[] {
       const req = (await request.json()) as RecommendationRequest
       const models = SAMPLE_CATALOG.filter((c) => c.kind === 'model')
       const ranked = models.map((m) => {
-        const estCost = ((m.input_price_per_1m ?? 2) * 0.008 + (m.output_price_per_1m ?? 8) * 0.002)
+        const estCost = (m.input_price_per_1m ?? 2) * 0.008 + (m.output_price_per_1m ?? 8) * 0.002
         return {
           category: req.task_type,
           model_id: m.id,
@@ -303,7 +339,7 @@ export function switchsafeHandlers(): HttpHandler[] {
           provider: m.provider,
           score: m.quality_score ?? 88,
           estimated_cost_per_task_usd: Math.round(estCost * 10000) / 10000,
-          compatible_agent: req.preferred_environment || m.compatible_agents[0] || 'OpenCode',
+          compatible_agent: req.preferred_environment ?? m.compatible_agents[0] ?? 'OpenCode',
           rationale: `${m.name} (${m.provider}) supports ${req.language} with ${m.quality_score}% catalog score.`,
           provenance: m.provenance,
         }
@@ -321,5 +357,102 @@ export function switchsafeHandlers(): HttpHandler[] {
         },
       })
     }),
+
+    // ── Phase 2 handlers ──────────────────────────────────────────────────
+
+    // Autopilot policy
+    http.get('/api/switchsafe/autopilot', () =>
+      HttpResponse.json({ data: autopilotState }),
+    ),
+    http.put('/api/switchsafe/autopilot', async ({ request }) => {
+      autopilotState = (await request.json()) as AutopilotPolicy
+      return HttpResponse.json({ data: autopilotState })
+    }),
+    http.post('/api/switchsafe/autopilot/route', async ({ request }) => {
+      const { task_prompt } = (await request.json()) as { task_prompt: string; language: string }
+      const isComplex =
+        task_prompt.length > 80 ||
+        /architecture|refactor|design|race.condition/i.test(task_prompt)
+      const decision: AutopilotDecision = {
+        task_complexity: isComplex ? 'complex' : 'simple',
+        selected_model: isComplex ? autopilotState.complex_model : autopilotState.simple_model,
+        reason: isComplex
+          ? 'Task exceeds complexity threshold — routed to high-reliability model.'
+          : 'Short, targeted task — routed to economical model.',
+        estimated_cost_usd: isComplex ? 0.12 : 0.03,
+        within_budget_limit: true,
+      }
+      return HttpResponse.json({ data: decision })
+    }),
+
+    // Projects
+    http.get('/api/switchsafe/projects', () =>
+      HttpResponse.json({ data: projectsState }),
+    ),
+    http.post('/api/switchsafe/projects', async ({ request }) => {
+      const body = (await request.json()) as Omit<ProjectMemory, 'id' | 'updated_at'>
+      const id = `proj-${Date.now()}`
+      projectsState.unshift({ id, ...body, updated_at: new Date().toISOString() })
+      return HttpResponse.json({ data: { id } }, { status: 201 })
+    }),
+    http.delete('/api/switchsafe/projects/:id', ({ params }) => {
+      const { id } = params as { id: string }
+      projectsState = projectsState.filter((p) => p.id !== id)
+      return HttpResponse.json({ data: { deleted: true } })
+    }),
+
+    // Privacy scan
+    http.post('/api/switchsafe/privacy/scan', async ({ request }) => {
+      const { content } = (await request.json()) as { content: string }
+      const findings: string[] = []
+      let redacted = content
+      if (/sk-[A-Za-z0-9]{20,}/.test(content)) {
+        findings.push('OpenAI API Key')
+        redacted = redacted.replace(/sk-[A-Za-z0-9]{20,}/g, '***REDACTED_OPENAI_KEY***')
+      }
+      if (/ghp_[A-Za-z0-9]{36}/.test(content)) {
+        findings.push('GitHub Token')
+        redacted = redacted.replace(/ghp_[A-Za-z0-9]{36}/g, '***REDACTED_GITHUB_TOKEN***')
+      }
+      if (/AKIA[A-Z0-9]{16}/.test(content)) {
+        findings.push('AWS Access Key')
+        redacted = redacted.replace(/AKIA[A-Z0-9]{16}/g, '***REDACTED_AWS_KEY***')
+      }
+      if (/Bearer [A-Za-z0-9\-._~+/]+=*/.test(content)) {
+        findings.push('Bearer JWT')
+        redacted = redacted.replace(/Bearer [A-Za-z0-9\-._~+/]+=*/g, 'Bearer ***REDACTED_JWT***')
+      }
+      const result: PrivacyScanResult = {
+        findings_count: findings.length,
+        categories: findings,
+        redacted_text: redacted,
+      }
+      return HttpResponse.json({ data: result })
+    }),
+
+    // Auth endpoints (unauthenticated mock — always succeeds)
+    http.post('/api/switchsafe/auth/register', async () =>
+      HttpResponse.json({ data: { registered: true } }, { status: 201 }),
+    ),
+    http.post('/api/switchsafe/auth/otp/send', async () =>
+      HttpResponse.json({ data: { sent: true, expires_in_secs: 600 } }),
+    ),
+    http.post('/api/switchsafe/auth/otp/verify', async () => {
+      accountState.email_verified = true
+      return HttpResponse.json({ data: { verified: true } })
+    }),
+    http.get('/api/switchsafe/auth/me', () =>
+      HttpResponse.json({ data: accountState }),
+    ),
+    http.get('/api/switchsafe/auth/sessions', () =>
+      HttpResponse.json({ data: sessionsState }),
+    ),
+    http.post('/api/switchsafe/auth/logout-all', () => {
+      sessionsState = []
+      return HttpResponse.json({ data: { revoked_all: true } })
+    }),
+    http.delete('/api/switchsafe/auth/account', () =>
+      HttpResponse.json({ data: { deleted: true } }),
+    ),
   ]
 }

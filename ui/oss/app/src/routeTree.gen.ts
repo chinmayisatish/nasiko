@@ -46,6 +46,7 @@ import { Route as AppSettingsOptimizationTiersRouteImport } from './../../../sha
 import { Route as AppSettingsPasswordRouteImport } from './../../../shared/app-shell/src/routes/_app/settings.password'
 import { Route as AppSettingsSecretsRouteImport } from './../../../shared/app-shell/src/routes/_app/settings.secrets'
 import { Route as AppSwitchsafeIndexRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.index'
+import { Route as AppSwitchsafeAuthRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.auth'
 import { Route as AppSwitchsafeCompareRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.compare'
 import { Route as AppSwitchsafeDiscoveryRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.discovery'
 import { Route as AppSwitchsafeIntelligenceRouteImport } from './../../../shared/app-shell/src/routes/_app/switchsafe.intelligence'
@@ -241,6 +242,11 @@ const AppSwitchsafeIndexRoute = AppSwitchsafeIndexRouteImport.update({
   path: '/switchsafe/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSwitchsafeAuthRoute = AppSwitchsafeAuthRouteImport.update({
+  id: '/switchsafe/auth',
+  path: '/switchsafe/auth',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSwitchsafeCompareRoute = AppSwitchsafeCompareRouteImport.update({
   id: '/switchsafe/compare',
   path: '/switchsafe/compare',
@@ -316,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/settings/optimization-tiers': typeof AppSettingsOptimizationTiersRoute
   '/settings/password': typeof AppSettingsPasswordRoute
   '/settings/secrets': typeof AppSettingsSecretsRoute
+  '/switchsafe/auth': typeof AppSwitchsafeAuthRoute
   '/switchsafe/compare': typeof AppSwitchsafeCompareRoute
   '/switchsafe/discovery': typeof AppSwitchsafeDiscoveryRoute
   '/switchsafe/intelligence': typeof AppSwitchsafeIntelligenceRoute
@@ -363,6 +370,7 @@ export interface FileRoutesByTo {
   '/settings/optimization-tiers': typeof AppSettingsOptimizationTiersRoute
   '/settings/password': typeof AppSettingsPasswordRoute
   '/settings/secrets': typeof AppSettingsSecretsRoute
+  '/switchsafe/auth': typeof AppSwitchsafeAuthRoute
   '/switchsafe/compare': typeof AppSwitchsafeCompareRoute
   '/switchsafe/discovery': typeof AppSwitchsafeDiscoveryRoute
   '/switchsafe/intelligence': typeof AppSwitchsafeIntelligenceRoute
@@ -412,6 +420,7 @@ export interface FileRoutesById {
   '/_app/settings/optimization-tiers': typeof AppSettingsOptimizationTiersRoute
   '/_app/settings/password': typeof AppSettingsPasswordRoute
   '/_app/settings/secrets': typeof AppSettingsSecretsRoute
+  '/_app/switchsafe/auth': typeof AppSwitchsafeAuthRoute
   '/_app/switchsafe/compare': typeof AppSwitchsafeCompareRoute
   '/_app/switchsafe/discovery': typeof AppSwitchsafeDiscoveryRoute
   '/_app/switchsafe/intelligence': typeof AppSwitchsafeIntelligenceRoute
@@ -461,6 +470,7 @@ export interface FileRouteTypes {
     | '/settings/optimization-tiers'
     | '/settings/password'
     | '/settings/secrets'
+    | '/switchsafe/auth'
     | '/switchsafe/compare'
     | '/switchsafe/discovery'
     | '/switchsafe/intelligence'
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/settings/optimization-tiers'
     | '/settings/password'
     | '/settings/secrets'
+    | '/switchsafe/auth'
     | '/switchsafe/compare'
     | '/switchsafe/discovery'
     | '/switchsafe/intelligence'
@@ -556,6 +567,7 @@ export interface FileRouteTypes {
     | '/_app/settings/optimization-tiers'
     | '/_app/settings/password'
     | '/_app/settings/secrets'
+    | '/_app/switchsafe/auth'
     | '/_app/switchsafe/compare'
     | '/_app/switchsafe/discovery'
     | '/_app/switchsafe/intelligence'
@@ -842,6 +854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSwitchsafeIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/switchsafe/auth': {
+      id: '/_app/switchsafe/auth'
+      path: '/switchsafe/auth'
+      fullPath: '/switchsafe/auth'
+      preLoaderRoute: typeof AppSwitchsafeAuthRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/switchsafe/compare': {
       id: '/_app/switchsafe/compare'
       path: '/switchsafe/compare'
@@ -935,6 +954,7 @@ interface AppRouteChildren {
   AppSettingsOptimizationTiersRoute: typeof AppSettingsOptimizationTiersRoute
   AppSettingsPasswordRoute: typeof AppSettingsPasswordRoute
   AppSettingsSecretsRoute: typeof AppSettingsSecretsRoute
+  AppSwitchsafeAuthRoute: typeof AppSwitchsafeAuthRoute
   AppSwitchsafeCompareRoute: typeof AppSwitchsafeCompareRoute
   AppSwitchsafeDiscoveryRoute: typeof AppSwitchsafeDiscoveryRoute
   AppSwitchsafeIntelligenceRoute: typeof AppSwitchsafeIntelligenceRoute
@@ -982,6 +1002,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsOptimizationTiersRoute: AppSettingsOptimizationTiersRoute,
   AppSettingsPasswordRoute: AppSettingsPasswordRoute,
   AppSettingsSecretsRoute: AppSettingsSecretsRoute,
+  AppSwitchsafeAuthRoute: AppSwitchsafeAuthRoute,
   AppSwitchsafeCompareRoute: AppSwitchsafeCompareRoute,
   AppSwitchsafeDiscoveryRoute: AppSwitchsafeDiscoveryRoute,
   AppSwitchsafeIntelligenceRoute: AppSwitchsafeIntelligenceRoute,

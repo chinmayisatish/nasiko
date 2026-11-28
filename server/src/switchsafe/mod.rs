@@ -1,14 +1,17 @@
 //! `/api/switchsafe/*` — SwitchSafe AI model intelligence, recommendation engine,
-//! switch-safety analysis, and custom benchmark management on top of Nasiko.
+//! switch-safety analysis, custom benchmarks, auth, autopilot router, project memory,
+//! and privacy vault on top of Nasiko.
 
 pub mod api;
+pub mod auth;
 pub mod catalog;
+pub mod phase2;
 pub mod safety;
 pub mod types;
 
 use axum::{
     Router,
-    routing::{get, post},
+    routing::{delete, get, post},
 };
 
 use crate::state::AppState;
@@ -30,4 +33,24 @@ pub fn router() -> Router<AppState> {
             "/switchsafe/settings",
             get(api::get_settings).put(api::put_settings),
         )
+        // Phase 2: Autopilot Router, Project Memory, Privacy Vault
+        .route(
+            "/switchsafe/autopilot",
+            get(phase2::get_autopilot).put(phase2::put_autopilot),
+        )
+        .route("/switchsafe/autopilot/route", post(phase2::route_task))
+        .route(
+            "/switchsafe/projects",
+            get(phase2::list_projects).post(phase2::create_project),
+        )
+        .route("/switchsafe/projects/{id}", delete(phase2::delete_project))
+        .route("/switchsafe/privacy/scan", post(phase2::scan_privacy))
+        // Section 10: SwitchSafe Auth & Account Management
+        .route("/switchsafe/auth/register", post(auth::register))
+        .route("/switchsafe/auth/otp/send", post(auth::send_otp))
+        .route("/switchsafe/auth/otp/verify", post(auth::verify_otp))
+        .route("/switchsafe/auth/me", get(auth::me))
+        .route("/switchsafe/auth/sessions", get(auth::list_sessions))
+        .route("/switchsafe/auth/logout-all", post(auth::logout_all))
+        .route("/switchsafe/auth/account", delete(auth::delete_account))
 }

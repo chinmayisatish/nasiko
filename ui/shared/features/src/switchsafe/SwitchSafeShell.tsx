@@ -10,6 +10,7 @@ import {
   Settings,
   Shield,
   Sparkles,
+  UserCheck,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@nasiko/ui/lib/utils'
@@ -95,6 +96,14 @@ export function SwitchSafeShell({
             >
               <FlaskConical className="h-3.5 w-3.5 text-red-400" />
               <span className="hidden sm:inline">Nasiko Evals</span>
+            </Link>
+
+            <Link
+              to="/switchsafe/auth"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-red-500/40 hover:text-white"
+            >
+              <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <span className="hidden sm:inline">Account</span>
             </Link>
 
             <Button

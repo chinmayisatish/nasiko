@@ -1,10 +1,13 @@
 import {
   Award,
+  Bot,
   Check,
   FlaskConical,
+  GitBranch,
   History,
   Play,
   Plus,
+  Route as RouteIcon,
   ShieldAlert,
   Sparkles,
   Swords,
@@ -32,20 +35,32 @@ import {
 } from '@nasiko/ui/primitives/table'
 import { Textarea } from '@nasiko/ui/primitives/textarea'
 import {
+  useAutopilotPolicy,
   useCreateBattle,
   useCreateBenchmark,
   useEvaluateSwitchSafety,
   useRecommendModels,
+  useRouteTask,
   useSwitchSafeBattles,
   useSwitchSafeBenchmarks,
   useSwitchSafeCatalog,
   useSwitchSafeSettings,
+  useUpdateAutopilotPolicy,
 } from './api'
 import { evaluateSwitchSafetyLocal } from './safety'
 import { Panel, ProvenanceBadge, SwitchSafeShell, VerdictBadge } from './SwitchSafeShell'
 import type { BattleModelResult } from './types'
 
-type TabId = 'battle' | 'finder' | 'playground' | 'optimizer' | 'benchmarks' | 'history'
+type TabId =
+  | 'battle'
+  | 'finder'
+  | 'autopilot'
+  | 'agents'
+  | 'playground'
+  | 'optimizer'
+  | 'benchmarks'
+  | 'github'
+  | 'history'
 
 const LANGUAGES = ['Rust', 'Python', 'TypeScript', 'JavaScript', 'Go'] as const
 const TASK_TYPES = [
@@ -67,6 +82,10 @@ export function SwitchSafeComparePage() {
   const safetyMut = useEvaluateSwitchSafety()
   const createBattleMut = useCreateBattle()
   const createBenchMut = useCreateBenchmark()
+  const { data: autopilotPolicy } = useAutopilotPolicy()
+  const updateAutopilotMut = useUpdateAutopilotPolicy()
+  const routeTaskMut = useRouteTask()
+  const [approvedAgent, setApprovedAgent] = useState<string | null>(null)
 
   const models = useMemo(() => catalog.filter((c) => c.kind === 'model'), [catalog])
   const [selectedModels, setSelectedModels] = useState<string[]>([
@@ -97,6 +116,8 @@ export function SwitchSafeComparePage() {
 
   const [benchName, setBenchName] = useState('')
   const [benchTaskTitle, setBenchTaskTitle] = useState('')
+  const [ghRepo, setGhRepo] = useState('chinmayisatish/nasiko')
+  const [ghSynced, setGhSynced] = useState(false)
 
   const battleResults: BattleModelResult[] = useMemo(() => {
     const picked = models.filter((m) => selectedModels.includes(m.id))
@@ -195,9 +216,12 @@ export function SwitchSafeComparePage() {
           [
             { id: 'battle', label: 'Battle Arena', icon: Swords },
             { id: 'finder', label: 'AI Model Finder', icon: Sparkles },
+            { id: 'autopilot', label: 'Autopilot Router', icon: RouteIcon },
+            { id: 'agents', label: 'Agent Command Centre', icon: Bot },
             { id: 'playground', label: 'Playground', icon: Play },
             { id: 'optimizer', label: 'Prompt Optimizer', icon: Wand2 },
             { id: 'benchmarks', label: 'Custom Benchmarks', icon: FlaskConical },
+            { id: 'github', label: 'GitHub Intelligence', icon: GitBranch },
             { id: 'history', label: 'History', icon: History },
           ] as const
         ).map((t) => {
@@ -683,6 +707,131 @@ export function SwitchSafeComparePage() {
         </div>
       ) : null}
 
+      {activeTab === 'autopilot' ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Panel className="space-y-4 text-xs">
+            <h2 className="text-sm font-semibold text-white">Autopilot Model Router Policy</h2>
+            <p className="text-zinc-400">
+              Automatically routes simple tasks to economical models and complex tasks to
+              high-reliability models without exceeding your per-task cost ceiling.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                <div className="text-zinc-400">Simple Task Model</div>
+                <div className="mt-1 font-semibold text-white">
+                  {autopilotPolicy?.simple_model ?? 'gemini-2.5-flash'}
+                </div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                <div className="text-zinc-400">Complex Task Model</div>
+                <div className="mt-1 font-semibold text-white">
+                  {autopilotPolicy?.complex_model ?? 'claude-3-5-sonnet'}
+                </div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                <div className="text-zinc-400">Max Cost / Task</div>
+                <div className="mt-1 font-semibold text-emerald-400 tabular-nums">
+                  ${(autopilotPolicy?.max_cost_per_task_usd ?? 0.15).toFixed(2)}
+                </div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                <div className="text-zinc-400">Min Quality Score</div>
+                <div className="mt-1 font-semibold text-white tabular-nums">
+                  {(autopilotPolicy?.min_quality_score ?? 85).toFixed(0)}%
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                onClick={() => routeTaskMut.mutate({ task_prompt: taskPrompt, language })}
+                className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+              >
+                Test Routing Decision
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (autopilotPolicy) {
+                    updateAutopilotMut.mutate({
+                      ...autopilotPolicy,
+                      enabled: !autopilotPolicy.enabled,
+                    })
+                  }
+                }}
+                className="rounded-lg border-white/10 bg-white/5 text-xs text-zinc-200"
+              >
+                {autopilotPolicy?.enabled ? 'Disable Autopilot' : 'Enable Autopilot'}
+              </Button>
+            </div>
+          </Panel>
+          <Panel className="space-y-3 text-xs">
+            <h2 className="text-sm font-semibold text-white">Routing Decision & Explanation</h2>
+            {routeTaskMut.data ? (
+              <div className="space-y-2 rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-4">
+                <div className="font-semibold text-white">
+                  Selected: {routeTaskMut.data.selected_model} ({routeTaskMut.data.task_complexity})
+                </div>
+                <div className="text-zinc-300">{routeTaskMut.data.reason}</div>
+                <div className="text-emerald-400 tabular-nums">
+                  Est. Cost: ${routeTaskMut.data.estimated_cost_usd.toFixed(4)} · Within Limit:{' '}
+                  {routeTaskMut.data.within_budget_limit ? 'Yes' : 'No'}
+                </div>
+              </div>
+            ) : (
+              <p className="text-zinc-400">
+                Click <strong>Test Routing Decision</strong> to inspect how Autopilot routes your
+                current task.
+              </p>
+            )}
+          </Panel>
+        </div>
+      ) : null}
+
+      {activeTab === 'agents' ? (
+        <Panel className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-white">AI Agent Command Centre</h2>
+              <p className="text-xs text-zinc-400">
+                Compare coding agents on identical tasks and require human approval before applying
+                changes.
+              </p>
+            </div>
+            <ProvenanceBadge provenance="sample" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              { name: 'Claude Code', model: 'Claude 3.5 Sonnet', time: '42s', cost: '$0.054', tests: '12/12 passed' },
+              { name: 'Google Antigravity', model: 'Gemini 2.5 Pro', time: '38s', cost: '$0.048', tests: '12/12 passed' },
+              { name: 'OpenAI Codex', model: 'GPT-4o', time: '49s', cost: '$0.061', tests: '11/12 passed' },
+            ].map((ag) => (
+              <div key={ag.name} className="space-y-2 rounded-lg border border-white/10 bg-black/30 p-4 text-xs">
+                <div className="font-semibold text-white">{ag.name}</div>
+                <div className="text-zinc-400">Model: {ag.model}</div>
+                <div className="text-zinc-300 tabular-nums">
+                  {ag.time} · {ag.cost} · {ag.tests}
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setApprovedAgent(ag.name)}
+                  className={cn(
+                    'w-full rounded-lg text-xs',
+                    approvedAgent === ag.name
+                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                      : 'bg-red-600 text-white hover:bg-red-700',
+                  )}
+                >
+                  {approvedAgent === ag.name ? 'Approved for Merge' : 'Approve & Apply Patch'}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      ) : null}
+
       {activeTab === 'playground' ? (
         <Panel className="space-y-4">
           <div className="flex items-center justify-between">
@@ -807,6 +956,55 @@ export function SwitchSafeComparePage() {
             </div>
           </Panel>
         </div>
+      ) : null}
+
+      {activeTab === 'github' ? (
+        <Panel className="space-y-4 text-xs">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-white">GitHub Repository Intelligence</h2>
+              <p className="text-zinc-400">
+                Convert real repository issues and PRs into repeatable replay benchmark tasks
+                (UI Demo — connect GitHub OAuth in Nasiko Evals for live ingestion).
+              </p>
+            </div>
+            <ProvenanceBadge provenance="sample" />
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex-1 min-w-[220px]">
+              <Label htmlFor="gh-repo-input" className="mb-1 block text-zinc-400">
+                Repository (owner/repo)
+              </Label>
+              <Input
+                id="gh-repo-input"
+                type="text"
+                value={ghRepo}
+                onChange={(e) => setGhRepo(e.target.value)}
+                className="h-9 rounded-lg border-white/10 bg-black/40 text-xs text-zinc-200"
+              />
+            </div>
+            <Button
+              type="button"
+              onClick={() => setGhSynced(true)}
+              className="h-9 rounded-lg bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
+            >
+              Preview Issue Tasks
+            </Button>
+          </div>
+          {ghSynced ? (
+            <div className="space-y-2 rounded-lg border border-white/10 bg-black/30 p-3">
+              <div className="font-semibold text-emerald-400">
+                Sample tasks extracted for {ghRepo}
+              </div>
+              <div className="text-zinc-300">
+                • Issue #142: Fix async queue heartbeat race condition (Rust)
+              </div>
+              <div className="text-zinc-300">
+                • Issue #158: Add Wilson 95% CI guard on small sample sizes (TypeScript)
+              </div>
+            </div>
+          ) : null}
+        </Panel>
       ) : null}
 
       {activeTab === 'history' ? (

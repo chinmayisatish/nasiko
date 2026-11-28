@@ -142,3 +142,52 @@ export interface CustomBenchmark {
   tasks: { id: string; title: string; language: string }[]
   created_at: string
 }
+
+export interface AutopilotPolicy {
+  enabled: boolean
+  simple_model: string
+  complex_model: string
+  fallback_model: string
+  max_cost_per_task_usd: number
+  min_quality_score: number
+}
+
+export interface AutopilotDecision {
+  task_complexity: string
+  selected_model: string
+  reason: string
+  estimated_cost_usd: number
+  within_budget_limit: boolean
+}
+
+export interface ProjectMemory {
+  id: string
+  name: string
+  architecture_notes: string
+  coding_preferences: string
+  instructions: string
+  updated_at: string
+}
+
+export interface PrivacyScanResult {
+  findings_count: number
+  categories: string[]
+  redacted_text: string
+}
+
+export interface AccountProfile {
+  user_id: string
+  email: string | null
+  phone_e164: string | null
+  email_verified: boolean
+  phone_verified: boolean
+  two_factor_enabled: boolean
+}
+
+export interface SessionInfo {
+  id: string
+  device_label: string
+  ip_address: string
+  expires_at: string
+  created_at: string
+}

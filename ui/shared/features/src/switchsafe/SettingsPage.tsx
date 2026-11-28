@@ -1,15 +1,34 @@
-import { KeyRound, Shield, Sliders, Users, Wallet } from 'lucide-react'
+import { FolderGit2, KeyRound, Shield, Sliders, Trash2, UserCheck, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@nasiko/ui/lib/utils'
 import { Button } from '@nasiko/ui/primitives/button'
 import { Checkbox } from '@nasiko/ui/primitives/checkbox'
 import { Input } from '@nasiko/ui/primitives/input'
 import { Label } from '@nasiko/ui/primitives/label'
-import { useSwitchSafeSettings, useUpdateSwitchSafeSettings } from './api'
+import { Textarea } from '@nasiko/ui/primitives/textarea'
+import {
+  useCreateProject,
+  useDeleteAccount,
+  useDeleteProject,
+  useLogoutAllDevices,
+  useProjects,
+  useSwitchSafeAccount,
+  useSwitchSafeSessions,
+  useSwitchSafeSettings,
+  useUpdateSwitchSafeSettings,
+} from './api'
 import { Panel, SwitchSafeShell } from './SwitchSafeShell'
 import type { SwitchSafeSettings } from './types'
 
-type SettingsTab = 'profile' | 'integrations' | 'api' | 'teams' | 'billing' | 'security'
+type SettingsTab =
+  | 'profile'
+  | 'account'
+  | 'projects'
+  | 'wallet'
+  | 'integrations'
+  | 'api'
+  | 'billing'
+  | 'security'
 
 export function SwitchSafeSettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('profile')
@@ -18,6 +37,18 @@ export function SwitchSafeSettingsPage() {
 
   const [draft, setDraft] = useState<Partial<SwitchSafeSettings>>({})
   const [savedMsg, setSavedMsg] = useState('')
+  const { data: projects = [] } = useProjects()
+  const createProjectMut = useCreateProject()
+  const deleteProjectMut = useDeleteProject()
+  const { data: account } = useSwitchSafeAccount()
+  const { data: sessions = [] } = useSwitchSafeSessions()
+  const logoutAllMut = useLogoutAllDevices()
+  const deleteAccountMut = useDeleteAccount()
+  const [projName, setProjName] = useState('')
+  const [projArch, setProjArch] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [walletBalance, setWalletBalance] = useState(25.0)
+  const [confirmTopup, setConfirmTopup] = useState(false)
 
   const monthlyBudget = draft.monthly_budget_usd ?? settings?.monthly_budget_usd ?? 500
   const alertsEnabled = draft.alerts_enabled ?? settings?.alerts_enabled ?? true
@@ -53,9 +84,12 @@ export function SwitchSafeSettingsPage() {
         {(
           [
             { id: 'profile', label: 'Profile & Overview', icon: Users },
+            { id: 'account', label: 'Account & Sessions', icon: UserCheck },
+            { id: 'projects', label: 'Project Memory', icon: FolderGit2 },
+            { id: 'wallet', label: 'AI Wallet', icon: Wallet },
             { id: 'integrations', label: 'Integrations', icon: Sliders },
             { id: 'api', label: 'API Configuration', icon: KeyRound },
-            { id: 'billing', label: 'Billing & Budget', icon: Wallet },
+            { id: 'billing', label: 'Budget Guardian', icon: Wallet },
             { id: 'security', label: 'Security', icon: Shield },
           ] as const
         ).map((t) => {
@@ -99,7 +133,161 @@ export function SwitchSafeSettingsPage() {
         </Panel>
 
         <Panel className="space-y-4 lg:col-span-2">
-          {tab === 'integrations' ? (
+          {tab === 'account' ? (
+            <div className="space-y-4 text-xs">
+              <h2 className="text-sm font-semibold text-white">Account, Verification & Sessions</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                  <div className="text-zinc-400">Email</div>
+                  <div className="mt-1 font-medium text-white">
+                    {account?.email ?? 'Not linked'}{' '}
+                    {account?.email_verified ? (
+                      <span className="text-emerald-400">(Verified)</span>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                  <div className="text-zinc-400">Mobile Phone</div>
+                  <div className="mt-1 font-medium text-white">
+                    {account?.phone_e164 ?? 'Not linked'}{' '}
+                    {account?.phone_verified ? (
+                      <span className="text-emerald-400">(Verified)</span>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="font-medium text-zinc-300">Active Sessions ({sessions.length})</div>
+                {sessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between rounded-lg border border-white/10 bg-black/30 px-3 py-2"
+                  >
+                    <span className="text-zinc-200">{s.device_label}</span>
+                    <span className="text-zinc-500">{s.ip_address}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => logoutAllMut.mutate()}
+                  className="rounded-lg border-white/10 bg-white/5 text-xs text-zinc-200"
+                >
+                  Sign Out All Devices
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => {
+                    if (confirmDelete) {
+                      deleteAccountMut.mutate()
+                      setConfirmDelete(false)
+                    } else {
+                      setConfirmDelete(true)
+                    }
+                  }}
+                  className="rounded-lg text-xs"
+                >
+                  {confirmDelete ? 'Click Again to Confirm Account Deletion' : 'Delete Account'}
+                </Button>
+              </div>
+            </div>
+          ) : tab === 'projects' ? (
+            <div className="space-y-4 text-xs">
+              <h2 className="text-sm font-semibold text-white">Personal Project Memory</h2>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Input
+                  type="text"
+                  aria-label="Project name"
+                  placeholder="Project name (e.g. Nasiko Backend)"
+                  value={projName}
+                  onChange={(e) => setProjName(e.target.value)}
+                  className="h-9 rounded-lg border-white/10 bg-black/40 text-xs text-zinc-200"
+                />
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (!projName.trim()) return
+                    createProjectMut.mutate({
+                      name: projName.trim(),
+                      architecture_notes: projArch.trim(),
+                      coding_preferences: 'Rust 2024 + React 19 TypeScript',
+                      instructions: 'Keep functions small and verified.',
+                    })
+                    setProjName('')
+                    setProjArch('')
+                  }}
+                  className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+                >
+                  Save Project Workspace
+                </Button>
+              </div>
+              <Textarea
+                rows={2}
+                aria-label="Architecture notes"
+                placeholder="Architecture notes & project conventions..."
+                value={projArch}
+                onChange={(e) => setProjArch(e.target.value)}
+                className="rounded-lg border-white/10 bg-black/40 text-xs text-zinc-200"
+              />
+              <div className="space-y-2">
+                {projects.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between rounded-lg border border-white/10 bg-black/30 px-3 py-2"
+                  >
+                    <div>
+                      <div className="font-semibold text-white">{p.name}</div>
+                      <div className="text-zinc-400">{p.architecture_notes || p.coding_preferences}</div>
+                    </div>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Delete ${p.name}`}
+                      onClick={() => deleteProjectMut.mutate(p.id)}
+                      className="h-7 w-7 text-zinc-400 hover:text-red-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : tab === 'wallet' ? (
+            <div className="space-y-4 text-xs">
+              <h2 className="text-sm font-semibold text-white">AI Wallet & Prepaid Credits (Demo)</h2>
+              <div className="rounded-lg border border-white/10 bg-black/30 p-4">
+                <div className="text-zinc-400">Available Evaluation Credits</div>
+                <div className="mt-1 text-2xl font-bold text-white tabular-nums">
+                  ${walletBalance.toFixed(2)} USD (₹{(walletBalance * 84).toFixed(0)} INR)
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="confirm-topup"
+                  checked={confirmTopup}
+                  onCheckedChange={(v) => setConfirmTopup(v === true)}
+                />
+                <Label htmlFor="confirm-topup" className="text-zinc-300">
+                  I confirm adding $25.00 demo evaluation credit (no real card charged)
+                </Label>
+              </div>
+              <Button
+                type="button"
+                disabled={!confirmTopup}
+                onClick={() => {
+                  setWalletBalance((b) => b + 25)
+                  setConfirmTopup(false)
+                }}
+                className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+              >
+                Add $25.00 Credit
+              </Button>
+            </div>
+          ) : tab === 'integrations' ? (
             <div className="space-y-3">
               <h2 className="text-sm font-semibold text-white">Connected Integrations</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -1,22 +1,39 @@
 import {
   Activity,
   AlertOctagon,
+  Camera,
   Download,
   FileText,
   Layers,
+  Lock,
   Radar,
+  SearchCode,
+  Server,
   ShieldAlert,
   TrendingUp,
 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@nasiko/ui/lib/utils'
 import { Button } from '@nasiko/ui/primitives/button'
+import { Checkbox } from '@nasiko/ui/primitives/checkbox'
+import { Input } from '@nasiko/ui/primitives/input'
 import { Label } from '@nasiko/ui/primitives/label'
 import { Slider } from '@nasiko/ui/primitives/slider'
-import { useSwitchSafeBattles } from './api'
+import { Textarea } from '@nasiko/ui/primitives/textarea'
+import { usePrivacyScan, useSwitchSafeBattles } from './api'
 import { Panel, ProvenanceBadge, SwitchSafeShell } from './SwitchSafeShell'
 
-type IntelTab = 'doctor' | 'analytics' | 'forecasting' | 'security' | 'context' | 'releases'
+type IntelTab =
+  | 'doctor'
+  | 'detective'
+  | 'privacy'
+  | 'vision'
+  | 'monitor'
+  | 'analytics'
+  | 'forecasting'
+  | 'security'
+  | 'context'
+  | 'releases'
 
 const FAILURE_CATEGORIES = [
   { name: 'Failed Tests', count: 14, language: 'Rust', model: 'GPT-4o mini' },
@@ -28,7 +45,13 @@ const FAILURE_CATEGORIES = [
 export function SwitchSafeIntelligencePage() {
   const [tab, setTab] = useState<IntelTab>('doctor')
   const [monthlyTasks, setMonthlyTasks] = useState(1000)
+  const [privacyInput, setPrivacyInput] = useState(
+    'OPENAI_API_KEY=sk-samplekey1234567890abcdef\nGITHUB_TOKEN=ghp_1234567890abcdef123456',
+  )
+  const [visionConsent, setVisionConsent] = useState(false)
+  const [visionFileName, setVisionFileName] = useState('')
   const { data: battles = [] } = useSwitchSafeBattles()
+  const privacyScanMut = usePrivacyScan()
 
   const exportMarkdownReport = () => {
     const latest = battles[0]
@@ -76,6 +99,10 @@ export function SwitchSafeIntelligencePage() {
         {(
           [
             { id: 'doctor', label: 'Model Doctor', icon: Activity },
+            { id: 'detective', label: 'Spending Detective', icon: SearchCode },
+            { id: 'privacy', label: 'Privacy Vault', icon: Lock },
+            { id: 'vision', label: 'AI Vision Studio', icon: Camera },
+            { id: 'monitor', label: 'Provider Monitor', icon: Server },
             { id: 'analytics', label: 'Analytics', icon: TrendingUp },
             { id: 'forecasting', label: 'Forecasting', icon: FileText },
             { id: 'security', label: 'Security', icon: ShieldAlert },
@@ -141,6 +168,114 @@ export function SwitchSafeIntelligencePage() {
             </div>
           </Panel>
         </div>
+      ) : null}
+
+      {tab === 'detective' ? (
+        <Panel className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-white">AI Spending Detective</h2>
+            <ProvenanceBadge provenance="sample" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
+            <div className="rounded-lg border border-white/10 bg-black/30 p-4">
+              <div className="text-zinc-400">Premium Overuse Detected</div>
+              <div className="mt-1 text-xl font-bold text-amber-400 tabular-nums">38% of calls</div>
+              <p className="mt-1 text-zinc-400">
+                Simple unit-test tasks sent to Claude Opus 4.6 instead of Haiku 4.5 / Flash.
+              </p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-black/30 p-4">
+              <div className="text-zinc-400">Retry Waste</div>
+              <div className="mt-1 text-xl font-bold text-red-400 tabular-nums">$14.20/mo</div>
+              <p className="mt-1 text-zinc-400">
+                Repeated compilation retries on un-scoped prompts.
+              </p>
+            </div>
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-4">
+              <div className="text-emerald-300">Recommended Action</div>
+              <div className="mt-1 text-xl font-bold text-emerald-400 tabular-nums">Save $42.30/mo</div>
+              <p className="mt-1 text-zinc-300">
+                Route routine coding tasks to Claude 3.5 Sonnet or Gemini 2.5 Flash.
+              </p>
+            </div>
+          </div>
+        </Panel>
+      ) : null}
+
+      {tab === 'privacy' ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Panel className="space-y-3">
+            <Label htmlFor="privacy-scan-input" className="text-sm font-semibold text-white">
+              Personal AI Privacy Vault — Secret Scanner
+            </Label>
+            <Textarea
+              id="privacy-scan-input"
+              rows={5}
+              value={privacyInput}
+              onChange={(e) => setPrivacyInput(e.target.value)}
+              className="rounded-lg border-white/10 bg-black/40 font-mono text-xs text-zinc-200"
+            />
+            <Button
+              type="button"
+              onClick={() => privacyScanMut.mutate(privacyInput)}
+              className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+            >
+              Scan & Redact Secrets
+            </Button>
+          </Panel>
+          <Panel className="space-y-3">
+            <h2 className="text-sm font-semibold text-white">Redacted Output</h2>
+            {privacyScanMut.data ? (
+              <div className="space-y-2 text-xs">
+                <div className="text-amber-300">
+                  Findings: {privacyScanMut.data.findings_count} (
+                  {privacyScanMut.data.categories.join(', ') || 'none'})
+                </div>
+                <pre className="whitespace-pre-wrap rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-emerald-300">
+                  {privacyScanMut.data.redacted_text}
+                </pre>
+              </div>
+            ) : (
+              <p className="text-xs text-zinc-400">
+                Run a scan to detect and redact API keys, GitHub tokens, AWS keys, and Bearer JWTs
+                before sending prompts to external models.
+              </p>
+            )}
+          </Panel>
+        </div>
+      ) : null}
+
+      {tab === 'vision' ? (
+        <Panel className="space-y-4 text-xs">
+          <h2 className="text-sm font-semibold text-white">AI Vision Studio</h2>
+          <p className="text-zinc-400">
+            Upload a code screenshot, error trace, or architecture diagram to convert it into a
+            structured evaluation task. Explicit consent is required before processing any file.
+          </p>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="vision-consent"
+              checked={visionConsent}
+              onCheckedChange={(v) => setVisionConsent(v === true)}
+            />
+            <Label htmlFor="vision-consent" className="text-zinc-300">
+              I consent to processing the selected image locally / via configured vision model
+            </Label>
+          </div>
+          <Input
+            type="file"
+            accept="image/*"
+            disabled={!visionConsent}
+            aria-label="Upload screenshot or diagram"
+            onChange={(e) => setVisionFileName(e.target.files?.[0]?.name ?? '')}
+            className="max-w-sm rounded-lg border-white/10 bg-black/40 text-xs text-zinc-200"
+          />
+          {visionFileName ? (
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3 text-emerald-300">
+              Ready to extract structured task from: <strong>{visionFileName}</strong>
+            </div>
+          ) : null}
+        </Panel>
       ) : null}
 
       {tab === 'analytics' ? (
@@ -232,6 +367,39 @@ export function SwitchSafeIntelligencePage() {
           <p className="text-xs text-zinc-400">
             Tracks model catalog updates synced from Nasiko&apos;s provider catalog and pricing book.
           </p>
+        </Panel>
+      ) : null}
+
+      {tab === 'monitor' ? (
+        <Panel className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-white">Provider Availability Monitor</h2>
+            <ProvenanceBadge provenance="sample" />
+          </div>
+          <p className="text-xs text-zinc-400">
+            Illustrative provider health and latency telemetry. Connect live Nasiko router health
+            checks for real-time endpoint status.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+            {[
+              { provider: 'Anthropic', status: 'Operational', p95: '1.35s', uptime: '99.95%' },
+              { provider: 'OpenAI', status: 'Operational', p95: '1.20s', uptime: '99.92%' },
+              { provider: 'Google Gemini', status: 'Operational', p95: '0.95s', uptime: '99.96%' },
+            ].map((row) => (
+              <div
+                key={row.provider}
+                className="rounded-lg border border-white/10 bg-black/30 p-3 space-y-1"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white">{row.provider}</span>
+                  <span className="text-emerald-400">{row.status}</span>
+                </div>
+                <div className="text-zinc-400 tabular-nums">
+                  p95: {row.p95} · Uptime: {row.uptime}
+                </div>
+              </div>
+            ))}
+          </div>
         </Panel>
       ) : null}
     </SwitchSafeShell>
