@@ -6,7 +6,9 @@ import type {
   AutopilotPolicy,
   BattleRecord,
   CatalogEntry,
+  ConnectorStatus,
   CustomBenchmark,
+  LeaderboardRow,
   PrivacyScanResult,
   ProjectMemory,
   RecommendationRequest,
@@ -15,6 +17,8 @@ import type {
   SwitchSafeSettings,
   SwitchSafetyRequest,
   SwitchSafetyResult,
+  VisionAnalyzeResponse,
+  VoiceConfigResponse,
 } from './types'
 
 export const switchSafeKeys = {
@@ -27,6 +31,9 @@ export const switchSafeKeys = {
   projects: ['switchsafe', 'projects'] as const,
   authMe: ['switchsafe', 'auth', 'me'] as const,
   authSessions: ['switchsafe', 'auth', 'sessions'] as const,
+  voiceConfig: ['switchsafe', 'voice', 'config'] as const,
+  connectors: ['switchsafe', 'connectors'] as const,
+  leaderboard: ['switchsafe', 'leaderboard'] as const,
 }
 
 const jsonReq = (method: 'POST' | 'PUT', body: unknown): RequestInit => ({
@@ -233,5 +240,44 @@ export function useDeleteAccount() {
     mutationFn: () =>
       apiData<{ deleted: boolean }>('/api/switchsafe/auth/account', { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: switchSafeKeys.authMe }),
+  })
+}
+
+export function useVoiceConfig() {
+  return useQuery({
+    queryKey: switchSafeKeys.voiceConfig,
+    queryFn: ({ signal }) =>
+      apiData<VoiceConfigResponse>('/api/switchsafe/voice/config', { signal }),
+  })
+}
+
+export function useAssistantChat() {
+  return useMutation({
+    mutationFn: (req: { message: string; current_page: string }) =>
+      apiData<{ reply: string; mode: string; provenance: string }>(
+        '/api/switchsafe/assistant/chat',
+        jsonReq('POST', req),
+      ),
+  })
+}
+
+export function useVisionAnalyze() {
+  return useMutation({
+    mutationFn: (req: { image_base64: string; prompt: string; consent_granted: boolean }) =>
+      apiData<VisionAnalyzeResponse>('/api/switchsafe/vision/analyze', jsonReq('POST', req)),
+  })
+}
+
+export function useConnectors() {
+  return useQuery({
+    queryKey: switchSafeKeys.connectors,
+    queryFn: ({ signal }) => apiData<ConnectorStatus[]>('/api/switchsafe/connectors', { signal }),
+  })
+}
+
+export function useLeaderboard() {
+  return useQuery({
+    queryKey: switchSafeKeys.leaderboard,
+    queryFn: ({ signal }) => apiData<LeaderboardRow[]>('/api/switchsafe/leaderboard', { signal }),
   })
 }

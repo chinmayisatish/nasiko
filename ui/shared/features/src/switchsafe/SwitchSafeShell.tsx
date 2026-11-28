@@ -18,6 +18,7 @@ import { cn } from '@nasiko/ui/lib/utils'
 import { Button } from '@nasiko/ui/primitives/button'
 import { Input } from '@nasiko/ui/primitives/input'
 import type { DataProvenance, SwitchVerdict } from './types'
+import { VoiceVisionAssistant } from './VoiceVisionAssistant'
 
 const TABS = [
   { to: '/switchsafe', label: 'Dashboard', icon: LayoutDashboard, exact: true },
@@ -183,6 +184,7 @@ export function SwitchSafeShell({
         {/* Page Content */}
         <main>{children}</main>
       </div>
+      <VoiceVisionAssistant />
     </div>
   )
 }

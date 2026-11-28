@@ -13,19 +13,61 @@ export interface CatalogEntry {
   kind: CatalogKind
   name: string
   provider: string
+  family?: string
   version: string
+  release_status?: string
   description: string
   available: boolean
   input_price_per_1m: number | null
   output_price_per_1m: number | null
   context_window: number | null
+  supports_vision?: boolean
+  supports_tools?: boolean
   capabilities: string[]
   supported_languages: string[]
   task_categories: string[]
   compatible_agents: string[]
   quality_score: number | null
   avg_latency_ms: number | null
+  last_verified_at?: string
   provenance: DataProvenance
+}
+
+export interface VoiceConfigResponse {
+  elevenlabs_configured: boolean
+  agent_id_configured: boolean
+  browser_fallback_supported: boolean
+  active_provider: 'elevenlabs' | 'browser'
+  voices: { id: string; name: string; provider: string }[]
+  message: string
+}
+
+export interface VisionAnalyzeResponse {
+  available: boolean
+  provider: string
+  analysis: string
+  provenance: DataProvenance
+}
+
+export interface ConnectorStatus {
+  id: string
+  name: string
+  kind: string
+  connected: boolean
+  status: string
+}
+
+export interface LeaderboardRow {
+  model_id: string
+  name: string
+  provider: string
+  family: string
+  quality_score: number
+  avg_latency_ms: number
+  est_cost_per_task_usd: number
+  sample_size: number
+  provenance: DataProvenance
+  last_verified_at: string
 }
 
 export interface SwitchSafetyRequest {

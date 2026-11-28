@@ -454,5 +454,95 @@ export function switchsafeHandlers(): HttpHandler[] {
     http.delete('/api/switchsafe/auth/account', () =>
       HttpResponse.json({ data: { deleted: true } }),
     ),
+
+    // Voice AI, Camera/Vision, Connectors, Leaderboard
+    http.get('/api/switchsafe/voice/config', () =>
+      HttpResponse.json({
+        data: {
+          elevenlabs_configured: false,
+          agent_id_configured: false,
+          browser_fallback_supported: true,
+          active_provider: 'browser',
+          voices: [{ id: 'browser-default', name: 'Browser Web Speech', provider: 'browser' }],
+          message:
+            'Demo/Static mode: ElevenLabs backend credentials are not connected. Using browser Web Speech fallback where supported.',
+        },
+      }),
+    ),
+    http.post('/api/switchsafe/assistant/chat', async ({ request }) => {
+      const { message, current_page } = (await request.json()) as {
+        message: string
+        current_page?: string
+      }
+      const q = message.toLowerCase()
+      let reply = `You are on ${current_page || '/switchsafe'}. SwitchSafe AI tracks verified pricing and Nasiko replay outcomes across Claude, GPT, and Gemini.`
+      if (q.includes('rust')) {
+        reply =
+          'For Rust tasks, Claude Opus 4.6 (96.2%) and Claude 3.5 Sonnet (94.8%, $3/$15 per 1M) rank highest for multi-file edits and borrow-checker fixes.'
+      } else if (q.includes('python')) {
+        reply =
+          'For Python workloads, Claude 3.5 Sonnet and GPT-4o lead in test pass rate, while Gemini 2.5 Flash ($0.30/$2.50 per 1M) gives the lowest cost per task.'
+      } else if (q.includes('price') || q.includes('cost') || q.includes('saving')) {
+        reply =
+          'GPT-4o mini ($0.15/$0.60 per 1M) and Gemini 2.5 Flash ($0.30/$2.50 per 1M) offer the lowest cost. Use Battle Arena with >=10 tasks to verify SAFE_TO_SWITCH.'
+      } else if (q.includes('switch') || q.includes('safe')) {
+        reply =
+          'SwitchSafe uses a 95% Wilson CI and 4 verdicts: SAFE_TO_SWITCH, REVIEW_REQUIRED, INSUFFICIENT_EVIDENCE, and DO_NOT_SWITCH.'
+      }
+      return HttpResponse.json({
+        data: { reply, mode: 'grounded_catalog', provenance: 'catalog' },
+      })
+    }),
+    http.post('/api/switchsafe/vision/analyze', async ({ request }) => {
+      const { consent_granted } = (await request.json()) as { consent_granted?: boolean }
+      if (!consent_granted) {
+        return HttpResponse.json(
+          { error: 'Consent is required before image analysis.', code: 'consent_required' },
+          { status: 400 },
+        )
+      }
+      return HttpResponse.json({
+        data: {
+          available: false,
+          provider: 'none',
+          analysis:
+            'Vision analysis requires a live Nasiko backend with a configured vision provider (e.g., OPENAI_API_KEY). In static demo mode, image preview and capture work locally without remote inference.',
+          provenance: 'catalog',
+        },
+      })
+    }),
+    http.get('/api/switchsafe/connectors', () =>
+      HttpResponse.json({
+        data: [
+          { id: 'openai', name: 'OpenAI & Codex', kind: 'provider', connected: false, status: 'demo_only' },
+          { id: 'anthropic', name: 'Anthropic & Claude Code', kind: 'provider', connected: false, status: 'demo_only' },
+          { id: 'gemini', name: 'Google Gemini & AI Studio', kind: 'provider', connected: false, status: 'demo_only' },
+          { id: 'opencode', name: 'OpenCode Replay Harness', kind: 'agent', connected: true, status: 'ready' },
+          { id: 'antigravity', name: 'Google Antigravity', kind: 'agent', connected: true, status: 'catalog' },
+          { id: 'github', name: 'GitHub Repository Sync', kind: 'source', connected: false, status: 'demo_only' },
+        ],
+      }),
+    ),
+    http.get('/api/switchsafe/leaderboard', () =>
+      HttpResponse.json({
+        data: SAMPLE_CATALOG.filter((c) => c.kind === 'model').map((m) => ({
+          model_id: m.id,
+          name: m.name,
+          provider: m.provider,
+          family: m.provider,
+          quality_score: m.quality_score ?? 85,
+          avg_latency_ms: m.avg_latency_ms ?? 1200,
+          est_cost_per_task_usd:
+            Math.round(
+              (((m.input_price_per_1m ?? 2) * 0.008 + (m.output_price_per_1m ?? 8) * 0.002) *
+                10000) /
+                10000,
+            ) / 10000,
+          sample_size: 0,
+          provenance: m.provenance,
+          last_verified_at: '2026-11-28',
+        })),
+      }),
+    ),
   ]
 }
