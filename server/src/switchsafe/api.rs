@@ -93,7 +93,7 @@ pub async fn post_recommend(
             let priority_score = match req.priority.to_lowercase().as_str() {
                 "cost" => quality * 0.5 + (20.0 / (1.0 + est_cost * 25.0)) + lang_bonus,
                 "speed" => {
-                    let lat = m.avg_latency_ms.unwrap_or(1500) as f64;
+                    let lat = m.avg_latency_ms.map_or(1500.0_f64, |v| v as f64);
                     quality * 0.6 + (30_000.0 / lat) + lang_bonus
                 }
                 _ => quality + lang_bonus - (est_cost * 5.0),

@@ -111,7 +111,7 @@ pub fn redact_secrets(input: &str) -> PrivacyScanResult {
                 findings_count += matches;
                 categories.push(label.to_string());
                 redacted = re
-                    .replace_all(&redacted, format!("[REDACTED:{label}]"))
+                    .replace_all(&redacted, format!("[REDACTED:{label}]").as_str())
                     .to_string();
             }
         }

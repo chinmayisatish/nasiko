@@ -503,14 +503,10 @@ pub fn validate_registry_entries(entries: &[CatalogEntry]) -> Vec<String> {
         if entry.id.trim().is_empty() || entry.name.trim().is_empty() {
             issues.push(format!("Entry missing id or name: {:?}", entry.id));
         }
-        if let Some(p) = entry.input_price_per_1m
-            && p < 0.0
-        {
+        if entry.input_price_per_1m.is_some_and(|p| p < 0.0) {
             issues.push(format!("Negative input price on {}", entry.id));
         }
-        if let Some(p) = entry.output_price_per_1m
-            && p < 0.0
-        {
+        if entry.output_price_per_1m.is_some_and(|p| p < 0.0) {
             issues.push(format!("Negative output price on {}", entry.id));
         }
         if entry.last_verified_at.trim().is_empty() {
