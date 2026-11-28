@@ -1,1 +1,0 @@
-import{n as e}from"./prefetch-BWr-LB-Z.js";var t=({context:t,deps:n,preload:r})=>{r&&e(t.queryClient,n)};export{t as loader};

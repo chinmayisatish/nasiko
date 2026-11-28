@@ -1,1 +1,0 @@
-import{t as e}from"./prefetch-CBM4bjTZ.js";var t=({context:t,preload:n})=>{n&&e(t.queryClient)};export{t as loader};

@@ -1,1 +1,0 @@
-import{t as e}from"./prefetch-CU77goOW.js";var t=({context:t,params:n,preload:r})=>{r&&e(t.queryClient,n.agentId)};export{t as loader};

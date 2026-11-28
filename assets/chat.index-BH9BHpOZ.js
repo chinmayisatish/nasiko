@@ -1,1 +1,0 @@
-import{r as e}from"./api-DJKLFd3c.js";var t=({context:t,preload:n})=>{n&&e(t.queryClient)};export{t as loader};

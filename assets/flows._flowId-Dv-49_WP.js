@@ -1,0 +1,1 @@
+import{t as e}from"./prefetch-DsqaG6ic.js";var t=({context:t,params:n,preload:r})=>{r&&e(t.queryClient,n.flowId)};export{t as loader};
