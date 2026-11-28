@@ -220,8 +220,7 @@ pub async fn post_assistant_chat(
     } else {
         let top = models
             .first()
-            .map(|m| m.name.as_str())
-            .unwrap_or("Claude Opus 4.6");
+            .map_or("Claude Opus 4.6", |m| m.name.as_str());
         return data(json!({
             "reply": format!(
                 "You are viewing {}. {} models are loaded in the SwitchSafe registry (top catalog score: {}). Ask me about Python, Rust, pricing, switching safety, or upload a screenshot for analysis.",
