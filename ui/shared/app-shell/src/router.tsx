@@ -6,6 +6,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRouter, type RouterHistory } from '@tanstack/react-router'
 import { routeTree } from '@edition/routeTree.gen'
+import { BASE_URL } from '@nasiko/app-core/env'
 import { RouteError, RoutePending } from '@nasiko/app-core/shell/RouteStates'
 
 export function createAppRouter({
@@ -15,8 +16,11 @@ export function createAppRouter({
   queryClient: QueryClient
   history?: RouterHistory
 }) {
+  const basepath = !history && BASE_URL && BASE_URL !== '/' ? BASE_URL.replace(/\/$/, '') : undefined
+
   return createRouter({
     routeTree,
+    basepath,
     history,
     context: { queryClient },
     // Hover/focus on a link loads the route chunk and runs its loader (prefetch) before the click.

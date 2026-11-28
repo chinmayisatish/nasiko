@@ -73,6 +73,8 @@ type RawEnv = Record<string, string | boolean | undefined>
  * partial-mock rules below, and MSW's loader in mount.tsx, which writes the same expression out (Rolldown folds a
  * literal only within its module before it makes chunks, so an imported constant would leave the loader's chunk in).
  */
+export const BASE_URL: string = String(import.meta.env.BASE_URL ?? '/')
+
 export const MOCKS_COMPILED_IN: boolean =
   import.meta.env.DEV || import.meta.env.NASIKO_MOCKS_COMPILED_IN === true
 

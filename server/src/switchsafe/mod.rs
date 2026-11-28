@@ -82,12 +82,30 @@ pub fn router() -> Router<AppState> {
             get(voice_vision::validate_registry),
         )
         // Voice AI, Camera/Vision, Connectors, Wallet, Leaderboard, Registry Validation
-        .route("/switchsafe/voice/config", get(voice_vision::get_voice_config))
-        .route("/switchsafe/voice/token", post(voice_vision::post_voice_token))
-        .route("/switchsafe/assistant/chat", post(voice_vision::post_assistant_chat))
-        .route("/switchsafe/vision/analyze", post(voice_vision::post_vision_analyze))
+        .route(
+            "/switchsafe/voice/config",
+            get(voice_vision::get_voice_config),
+        )
+        .route(
+            "/switchsafe/voice/token",
+            post(voice_vision::post_voice_token),
+        )
+        .route(
+            "/switchsafe/assistant/chat",
+            post(voice_vision::post_assistant_chat),
+        )
+        .route(
+            "/switchsafe/vision/analyze",
+            post(voice_vision::post_vision_analyze),
+        )
         .route("/switchsafe/connectors", get(voice_vision::get_connectors))
         .route("/switchsafe/wallet", get(voice_vision::get_wallet))
-        .route("/switchsafe/leaderboard", get(voice_vision::get_leaderboard))
-        .route("/switchsafe/registry/validate", get(voice_vision::validate_registry))
+        .route(
+            "/switchsafe/leaderboard",
+            get(voice_vision::get_leaderboard),
+        )
+        .route(
+            "/switchsafe/registry/validate",
+            get(voice_vision::validate_registry),
+        )
 }

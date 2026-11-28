@@ -104,6 +104,9 @@ export async function startMocks(cfg: EnvConfig): Promise<void> {
   }
   const worker = setupWorker(...handlers)
   await worker.start({
+    serviceWorker: {
+      url: `${import.meta.env.BASE_URL}mockServiceWorker.js`,
+    },
     // Unmocked requests pass through silently to the Vite proxy (live mode's real server).
     onUnhandledRequest: 'bypass',
     quiet: true,
